@@ -774,7 +774,13 @@ class VolumeViewport extends BaseVolumeViewport {
     }
     setDefaultVolumeVOI(volumeActor.actor as vtkVolume, imageVolume);
 
+    console.log('代码执行');
+
     if (isImageActor(volumeActor)) {
+      const imageActor = volumeActor.actor as ImageActor;
+
+      console.log(imageActor.getProperty());
+
       const transferFunction = (volumeActor.actor as ImageActor)
         .getProperty()
         .getRGBTransferFunction(0);

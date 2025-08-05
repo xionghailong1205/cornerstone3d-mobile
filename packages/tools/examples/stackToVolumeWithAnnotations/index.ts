@@ -124,6 +124,7 @@ addButtonToToolbar({
         options: {
           background: <Types.Point3>[0, 0.4, 0],
           volumeId: volumeId,
+          orientation: cornerstone.Enums.OrientationAxis.SAGITTAL,
         },
       });
     } else {

@@ -155,6 +155,8 @@ export function renderGrayscaleImage(
 
   const renderCanvas = getRenderCanvas(enabledElement, image, invalidated);
 
+  console.log(renderCanvas);
+
   const sx = enabledElement.viewport.displayedArea.tlhc.x - 1;
   const sy = enabledElement.viewport.displayedArea.tlhc.y - 1;
   const width = enabledElement.viewport.displayedArea.brhc.x - sx;

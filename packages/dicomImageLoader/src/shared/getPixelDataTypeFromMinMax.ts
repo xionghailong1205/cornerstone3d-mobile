@@ -1,5 +1,17 @@
 import type { Types } from '@cornerstonejs/core';
 
+function isIOS() {
+  if (/iPad|iPhone|iPod/.test(navigator.platform)) {
+    return true;
+  } else {
+    return (
+      navigator.maxTouchPoints &&
+      navigator.maxTouchPoints > 2 &&
+      navigator.platform.includes('MacIntel')
+    );
+  }
+}
+
 /**
  * Determines the appropriate TypedArray constructor based on the min and max pixel values
  * @param min - The minimum pixel value in the data
@@ -36,6 +48,14 @@ export default function getPixelDataTypeFromMinMax(
       } else if (min >= -32768 && max <= 32767) {
         pixelDataType = Int16Array;
       }
+    }
+  }
+
+  if (isIOS()) {
+    if (min >= -32768 && max <= 32767) {
+      pixelDataType = Int16Array;
+    } else {
+      pixelDataType = Int32Array;
     }
   }
 

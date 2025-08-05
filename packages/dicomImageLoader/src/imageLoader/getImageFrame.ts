@@ -31,7 +31,7 @@ function getImageFrame(imageId: string): Types.IImageFrame {
       imagePixelModule.greenPaletteColorLookupTableData,
     bluePaletteColorLookupTableData:
       imagePixelModule.bluePaletteColorLookupTableData,
-    pixelData: undefined, // populated later after decoding
+    pixelData: undefined, // 解码后填充
     imageId,
   };
 }

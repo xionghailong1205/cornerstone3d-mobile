@@ -157,6 +157,9 @@ class Colorbar extends Widget {
   }
 
   protected hideTicks() {
+    // 因为我们是手机端 我们不隐藏 ticks
+    return;
+
     if (this._isInteracting || this._isMouseOver) {
       return;
     }

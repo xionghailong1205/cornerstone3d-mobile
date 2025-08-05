@@ -150,6 +150,7 @@ function loadImage(
         const transferSyntax = getTransferSyntaxForContentType(
           result.contentType
         );
+
         if (!extractDone && !streamableTransferSyntaxes.has(transferSyntax)) {
           continue;
         }
@@ -171,6 +172,8 @@ function loadImage(
             ...options,
             decodeLevel,
           };
+
+          // 在这里通过调用 webWorker 解码 影像
           const image = (await createImage(
             imageId,
             pixelData,

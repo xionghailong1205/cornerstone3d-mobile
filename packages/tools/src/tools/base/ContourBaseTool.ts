@@ -56,10 +56,13 @@ abstract class ContourBaseTool extends AnnotationTool {
       return renderStatus;
     }
 
+    // Modify 624 我们这里不会检查标注在不在当前切片中
     annotations = this.filterInteractableAnnotationsForElement(
       element,
       annotations
     );
+
+    // TODO: 更多的修改似乎不太行了 我们在这个位置添加策略函数
 
     if (!annotations?.length) {
       return renderStatus;

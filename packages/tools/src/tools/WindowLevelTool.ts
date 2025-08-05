@@ -33,6 +33,7 @@ class WindowLevelTool extends BaseTool {
     this.mouseDragCallback(evt);
   }
 
+  // 我们需要关心的逻辑
   mouseDragCallback(evt: EventTypes.InteractionEventType) {
     const { element, deltaPoints } = evt.detail;
     const enabledElement = getEnabledElement(element);
@@ -74,6 +75,13 @@ class WindowLevelTool extends BaseTool {
     // the x direction. For other modalities, use the canvas delta in both
     // directions, and if the viewport is a volumeViewport, the multiplier
     // is calculate using the volume min and max.
+
+    // 如果模态为 PT，且视口已预缩放（SUV），
+    // 则应特殊处理，不包含 x 方向的画布增量。
+    // 对于其他模态，则使用两个方向的画布增量；
+    // 如果视口为体积视口 (volumeViewport)，
+    // 则乘数将使用体积的最小值和最大值计算。
+
     if (modality === PT && isPreScaled) {
       newRange = this.getPTScaledNewRange({
         deltaPointsCanvas: deltaPoints.canvas,

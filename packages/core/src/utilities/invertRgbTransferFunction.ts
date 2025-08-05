@@ -2,9 +2,11 @@ import type { vtkColorTransferFunction } from '@kitware/vtk.js/Rendering/Core/Co
 
 /**
  * A utility that can be used to invert (in place) an RgbTransferFunction.
+ * 可用于（就地）反转 RgbTransferFunction 的实用程序
  *
  * @example
  * Grabbing a reference to the RGB Transfer function from the viewport:
+ * 从视口获取对 RGB 传输函数的引用
  * ```
  * const rgbTransferFunction = viewport
  *   .getActor()
@@ -15,6 +17,8 @@ import type { vtkColorTransferFunction } from '@kitware/vtk.js/Rendering/Core/Co
  *
  * invertRgbTransferFunction(rgbTransferFunction);
  * ```
+ *
+ * 灰度透明传递函数很简单 lower 0 0 0 upper 1 1 1
  *
  * @see {@link https://kitware.github.io/vtk-js/api/Rendering_Core_ColorTransferFunction.html|VTK.js: ColorTransferFunction}
  * @param rgbTransferFunction
@@ -33,6 +37,8 @@ export default function invertRgbTransferFunction(
     const nodeValue1 = [];
 
     rgbTransferFunction.getNodeValue(index, nodeValue1);
+
+    console.log(nodeValue1);
 
     nodeValue1[1] = 1 - nodeValue1[1];
     nodeValue1[2] = 1 - nodeValue1[2];

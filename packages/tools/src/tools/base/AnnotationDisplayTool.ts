@@ -19,6 +19,7 @@ import filterAnnotationsForDisplay from '../../utilities/planar/filterAnnotation
 import { getStyleProperty } from '../../stateManagement/annotation/config/helpers';
 import { getState } from '../../stateManagement/annotation/config';
 import type { StyleSpecifier } from '../../types/AnnotationStyle';
+import { vec3 } from 'gl-matrix';
 
 /**
  * Abstract class for tools which create and display annotations on the
@@ -73,7 +74,22 @@ abstract class AnnotationDisplayTool extends BaseTool {
     const enabledElement = getEnabledElement(element);
     const { viewport } = enabledElement;
 
-    return filterAnnotationsForDisplay(viewport, annotations);
+    const filteredAnnotationsForDisplay = filterAnnotationsForDisplay(
+      viewport,
+      annotations
+    );
+
+    // 由于脊椎标注工具只有一个单例
+    // 所以我们找到这个单例
+    const spineLabelAnnotation = annotations.find((annotation) => {
+      return annotation.metadata.toolName === 'SpineLabel';
+    });
+
+    if (spineLabelAnnotation) {
+      filteredAnnotationsForDisplay.push(spineLabelAnnotation);
+    }
+
+    return filteredAnnotationsForDisplay;
   }
 
   /**

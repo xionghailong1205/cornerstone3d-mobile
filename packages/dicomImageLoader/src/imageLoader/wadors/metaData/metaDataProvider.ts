@@ -292,6 +292,29 @@ function metaDataProvider(type, imageId) {
       return;
     }
 
+    // console.log({
+    //   radiopharmaceuticalInfo: {
+    //     // 放射药物开始注射的时间
+    //     radiopharmaceuticalStartTime: dicomParser.parseTM(
+    //       getValue(radiopharmaceuticalInfo['00181072'], 0, '')
+    //     ),
+    //     // 放射药物开始给药时间
+    //     radiopharmaceuticalStartDateTime: getValue(
+    //       radiopharmaceuticalInfo['00181078'],
+    //       0,
+    //       ''
+    //     ),
+    //     // 放射性核素总剂量
+    //     radionuclideTotalDose: getNumberValue(
+    //       radiopharmaceuticalInfo['00181074']
+    //     ),
+    //     // 放射性核素的半衰期
+    //     radionuclideHalfLife: getNumberValue(
+    //       radiopharmaceuticalInfo['00181075']
+    //     ),
+    //   },
+    // })
+
     return {
       radiopharmaceuticalInfo: {
         radiopharmaceuticalStartTime: dicomParser.parseTM(

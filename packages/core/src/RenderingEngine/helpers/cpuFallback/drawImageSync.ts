@@ -6,6 +6,7 @@ import type { CPUFallbackEnabledElement } from '../../../types';
 
 /**
  * Draw an image to a given enabled element synchronously
+ * 将图像同步绘制到给定的启用元素
  *
  * @param enabledElement - An enabled element to draw into
  * @param invalidated - true if pixel data has been invalidated and cached rendering should not be used

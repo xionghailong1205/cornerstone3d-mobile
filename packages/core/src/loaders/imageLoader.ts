@@ -70,6 +70,7 @@ let unknownImageLoader;
 
 /**
  * Loads an image using a registered Cornerstone Image Loader.
+ * 使用已注册的 Cornerstone 图片加载器加载图片。
  *
  * The image loader that is used will be
  * determined by the image loader scheme matching against the imageId.
@@ -89,6 +90,9 @@ function loadImageFromImageLoader(
   if (cachedImageLoadObject) {
     // This is an in-progress image, which someone else is loading, so just
     // handle the response directly.
+
+    // 之后我们会观察这里
+
     handleImageLoadPromise(cachedImageLoadObject.promise, imageId);
     return cachedImageLoadObject;
   }
@@ -96,6 +100,7 @@ function loadImageFromImageLoader(
   // Determine the appropriate image loader based on the image scheme
   const scheme = imageId.split(':')[0];
   const loader = imageLoaders[scheme] || unknownImageLoader;
+  // 这个就是文件 packages\dicomImageLoader\src\imageLoader\wadors\loadImage.ts
 
   if (!loader) {
     throw new Error(
@@ -105,6 +110,7 @@ function loadImageFromImageLoader(
 
   // Load the image using the selected loader
   const imageLoadObject = loader(imageId, options);
+
   handleImageLoadPromise(imageLoadObject.promise, imageId);
 
   return imageLoadObject;
@@ -117,6 +123,7 @@ function handleImageLoadPromise(
   Promise.resolve(imagePromise)
     .then((image: IImage) => {
       ensureVoxelManager(image);
+
       triggerEvent(eventTarget, Events.IMAGE_LOADED, { image });
     })
     .catch((error) => {
@@ -128,9 +135,11 @@ function handleImageLoadPromise(
     });
 }
 
+// 问题可能出在这个函数中
 function ensureVoxelManager(image: IImage): void {
   if (!image.voxelManager) {
     const { width, height, numberOfComponents } = image;
+
     const voxelManager = VoxelManager.createImageVoxelManager({
       scalarData: image.getPixelData(),
       width,
@@ -150,6 +159,8 @@ function ensureVoxelManager(image: IImage): void {
  * which will resolve to the loaded image object or fail if an error occurred.
  * The loaded image is not stored in the cache.
  *
+ * 加载指定 imageId 和可选优先级的图片，并返回一个 Promise, 该 Promise 将解析为已加载的图片对象，如果发生错误则返回失败。
+ * 已加载的图片不会存储在缓冲中。
  *
  * @param imageId - A Cornerstone Image Object's imageId
  * @param options - Options to be passed to the Image Loader
@@ -699,9 +710,13 @@ export function createAndCacheDerivedLabelmapImages(
 
 /**
  * Creates and caches a derived segmentation image based on the referenced image ID.
+ * 根据引用的图像 ID 创建并缓存派生的分割图像。
  * this is a helper function, we don't have segmentation concept in the cornerstone core; however,
  * this helper would make it clear that the segmentation images SHOULD be Uint8Array type
  * always until we have a better solution.
+ * 这是一个辅助函数，我们在 Cornerstone 核心中没有分割概念；然而，这个辅助函数会明确指出，在找到更好的解决方案之前
+ * 分割图像应该始终是 Uint8Array 类型。
+ * 使用 Uint8 能够介绍内存
  *
  * @param referencedImageId The ID of the referenced image.
  * @param options The options for creating the derived image (`default: { targetBuffer: { type: 'Uint8Array' } }`).

@@ -1,3 +1,4 @@
+// 根据光学解释判断是不是彩色图片
 export default function (photoMetricInterpretation: string): boolean {
   return (
     photoMetricInterpretation === 'RGB' ||

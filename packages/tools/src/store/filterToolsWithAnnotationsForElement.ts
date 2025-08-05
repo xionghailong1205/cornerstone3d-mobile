@@ -24,6 +24,7 @@ export default function filterToolsWithAnnotationsForElement(
       continue;
     }
 
+    // 这一步会移除掉操作工具
     let annotations = getAnnotations(
       (tool.constructor as typeof BaseTool).toolName,
       element

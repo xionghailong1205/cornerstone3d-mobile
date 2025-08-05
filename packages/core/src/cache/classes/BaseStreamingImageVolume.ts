@@ -213,6 +213,9 @@ export default class BaseStreamingImageVolume
     }
 
     // if it is not a cached image or volume
+    // 非缓存数据会使用这个函数更新 纹理 并且进行渲染
+    // 很关键的渲染函数
+    // 这个只是执行渲染 数据绑定与这个函数无关
     this.updateTextureAndTriggerEvents(
       imageIdIndex,
       imageId,
@@ -263,16 +266,20 @@ export default class BaseStreamingImageVolume
     triggerEvent(eventTarget, Events.IMAGE_LOAD_ERROR, eventDetail);
   }
 
+  // 关键函数
+
   /**
    * It triggers a prefetch for images in the volume.
-   * @param callback - A callback function to be called when the volume is fully loaded
+   * @param callback - A callback function to be called when the volume is fully loaded 当卷完全加载时调用的回调函数
    * @param priority - The priority for loading the volume images, lower number is higher priority
    * @returns
    */
   public load(callback: (...args: unknown[]) => void): void {
     const { imageIds, loadStatus, numFrames } = this;
+
     const { transferSyntaxUID } =
       metaData.get('transferSyntax', imageIds[0]) || {};
+
     const imageRetrieveConfiguration = metaData.get(
       imageRetrieveMetadataProvider.IMAGE_RETRIEVE_CONFIGURATION,
       this.volumeId,
@@ -296,6 +303,7 @@ export default class BaseStreamingImageVolume
     const { loaded } = this.loadStatus;
     const totalNumFrames = imageIds.length;
 
+    // 如果有缓存
     if (loaded) {
       if (callback) {
         callback({
@@ -373,6 +381,7 @@ export default class BaseStreamingImageVolume
 
     // in case where the hardware/os does not support float rendering but the
     // requested scaling params are not integers, we need to disable pre-scaling
+    // 如果硬件 / 操作系统不支持浮点渲染，但请求的缩放参数不是整数，我们需要禁用预缩放
     if (!allowFloatRendering && floatAfterScale) {
       this.isPreScaled = false;
     }
@@ -420,6 +429,7 @@ export default class BaseStreamingImageVolume
     // Todo: check if this needs more work for when we have progressive loading
     const handleImageCacheAdded = (event) => {
       const { image } = event.detail;
+
       if (image.imageId === imageId) {
         this.vtkOpenGLTexture.setUpdatedFrame(imageIdIndex);
         // Remove the event listener after it's been triggered
@@ -488,7 +498,7 @@ export default class BaseStreamingImageVolume
 
   /**
    * It returns the imageLoad requests for the streaming image volume instance.
-   * It involves getting all the imageIds of the volume and creating a success callback
+   * It involves getting all the iageIds of the volume and creating a success callback
    * which would update the texture (when the image has loaded) and the failure callback.
    * Note that this method does not executes the requests but only returns the requests.
    * It can be used for sorting requests outside of the volume loader itself
@@ -553,6 +563,7 @@ export default class BaseStreamingImageVolume
     this.totalNumFrames = this.imageIds.length;
     const autoRenderPercentage = 2;
 
+    // 在数据完全加载之前，先渲染一部分数据
     if (this.autoRenderOnLoad) {
       this.reRenderFraction =
         this.totalNumFrames * (autoRenderPercentage / 100);

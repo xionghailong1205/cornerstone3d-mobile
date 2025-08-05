@@ -9,6 +9,8 @@ import type { Types } from '@cornerstonejs/core';
  * winding direction). If you do not need the area signal you should always call
  * `getArea`.
  *
+ * 面积信号
+ *
  * @param polyline - Polyline points (2D)
  * @returns Area of the polyline (with signal)
  */

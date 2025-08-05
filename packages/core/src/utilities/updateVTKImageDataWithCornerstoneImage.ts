@@ -1,11 +1,16 @@
 import type vtkImageData from '@kitware/vtk.js/Common/DataModel/ImageData';
 import type { IImage, PixelDataTypedArray } from '../types';
+import { canRenderFloatTextures, isIOS } from '../init';
 
+// 之前创建的都是容器 这里才是实际的填充逻辑
 function updateVTKImageDataWithCornerstoneImage(
   sourceImageData: vtkImageData,
   image: IImage
 ) {
   const pixelData = image.voxelManager.getScalarData();
+
+  // console.log("我们检查缩放后的 pixelData", pixelData.constructor.name);
+
   if (!sourceImageData.getPointData) {
     // This happens for a CanvasActor, that doesn't have the getPointData
     return;
@@ -21,6 +26,7 @@ function updateVTKImageDataWithCornerstoneImage(
   // Todo: use voxel manager for this as well
   if (image.color && image.rgba) {
     const newPixelData = new Uint8Array(image.columns * image.rows * 3);
+
     for (let i = 0; i < image.columns * image.rows; i++) {
       newPixelData[i * 3] = pixelData[i * 4];
       newPixelData[i * 3 + 1] = pixelData[i * 4 + 1];

@@ -3,6 +3,7 @@ const texWidth = 5;
 const texHeight = 1;
 const pixelToCheck = [1, 1];
 
+// 这段代码旨在检测浏览器对 WebGL2 渲染能力的支持情况，特别是针对特定纹理格式和过滤模式。
 function main({ ext, filterType, texData, internalFormat, glDataType }) {
   try {
     const canvas = document.createElement('canvas');

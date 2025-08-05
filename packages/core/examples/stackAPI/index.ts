@@ -13,6 +13,8 @@ import {
   ctVoiRange,
 } from '../../../../utils/demo/helpers';
 
+console.log('version change');
+
 // This is for debugging purposes
 console.warn(
   'Click on index.ts to open source code for this example --------->'

@@ -88,6 +88,8 @@ function isIOS() {
  * @category Initialization
  */
 function init(configuration = config): boolean {
+  console.log('cornerstone core version: Modified - 3.10.30');
+
   if (csRenderInitialized) {
     return csRenderInitialized;
   }
@@ -159,7 +161,7 @@ function canRenderFloatTextures(): boolean {
     return true;
   }
 
-  return false;
+  return true;
 }
 
 /**
@@ -253,4 +255,5 @@ export {
   peerImport,
   resetInitialization,
   getCanUseNorm16Texture,
+  isIOS,
 };

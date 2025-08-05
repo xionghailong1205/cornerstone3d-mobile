@@ -17,7 +17,7 @@ import filterViewportsWithParallelNormals from './filterViewportsWithParallelNor
 export default function getViewportIdsWithToolToRender(
   element: HTMLDivElement,
   toolName: string,
-  requireParallelNormals = true
+  requireParallelNormals = false
 ): string[] {
   const enabledElement = getEnabledElement(element);
   const { renderingEngine, FrameOfReferenceUID } = enabledElement;

@@ -1157,6 +1157,7 @@ class EllipticalROITool extends AnnotationTool {
           boundsIJK,
           imageData,
           isInObject: (pointLPS) =>
+            // 判断一个点是否在椭圆内
             pointInEllipse(ellipseObj, pointLPS, { fast: true }),
           returnPoints: this.configuration.storePointData,
         }

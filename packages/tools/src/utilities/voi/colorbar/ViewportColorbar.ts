@@ -142,9 +142,9 @@ class ViewportColorbar extends Colorbar {
   };
 
   private showAndAutoHideTicks(interval = 1000) {
-    this._hideTicksTime = Date.now() + interval;
+    // this._hideTicksTime = Date.now() + interval;
     this.showTicks();
-    this.autoHideTicks();
+    // this.autoHideTicks();
   }
 
   private _stackNewImageCallback = () => {

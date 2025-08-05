@@ -47,11 +47,15 @@ function createImage(
   const { MetadataModules } = Enums;
   const canvas = document.createElement('canvas');
   const imageFrame = getImageFrame(imageId);
+
+  // 我们还不知道 decodeLevel 的作用
   imageFrame.decodeLevel = options.decodeLevel;
 
+  // 是否能渲染浮点数纹理
   options.allowFloatRendering = canRenderFloatTextures();
 
   // Get the scaling parameters from the metadata
+  // 从元数据中获取缩放参数
   if (options.preScale.enabled) {
     const scalingParameters = getScalingParameters(metaData, imageId);
 
@@ -77,6 +81,13 @@ function createImage(
     }
   });
 
+  // TODO: 我们在这个位置对数据进行阶段，防止 ios 上面渲染 浮点纹理！
+  // console.log("我们在这个位置对数据进行截断:", options)
+
+  // TODO: 解决方案 1 粗糙 这样会丢失更多的信息
+  // options.preScale.scalingParameters.rescaleSlope  = Math.trunc(options.preScale.scalingParameters.rescaleSlope)
+
+  // 我们将 option 配置传入 webworker 中 进行解码 图像帧
   const decodePromise = decodeImageFrame(
     imageFrame,
     transferSyntax,
@@ -322,6 +333,7 @@ function createImage(
         }
 
         // Modality LUT
+        // 模态的 Look-Up Table
         if (
           modalityLutModule.modalityLUTSequence &&
           modalityLutModule.modalityLUTSequence.length > 0 &&

@@ -224,11 +224,10 @@ async function run() {
 
   // Get Cornerstone imageIds and fetch metadata into RAM
   const imageIds = await createImageIdsAndCacheMetaData({
-    StudyInstanceUID:
-      '1.3.6.1.4.1.14519.5.2.1.7009.2403.334240657131972136850343327463',
+    StudyInstanceUID: '1.2.840.10008.9999.9506184711',
     SeriesInstanceUID:
-      '1.3.6.1.4.1.14519.5.2.1.7009.2403.226151125820845824875394858561',
-    wadoRsRoot: 'https://d14fa38qiwhyfd.cloudfront.net/dicomweb',
+      '1.3.46.670589.33.1.63885842936186918100002.4913065391313449671',
+    wadoRsRoot: 'http://14.152.95.25:24224/dicom-web',
   });
 
   // Instantiate a rendering engine

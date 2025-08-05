@@ -64,12 +64,16 @@ function postProcessDecodedPixels(imageFrame, options, start, decodeConfig) {
   // Sometimes the type is specified before the DICOM header data has been
   // read.  This is fine except for color data, where the wrong type gets
   // specified.  Don't use the target buffer in that case.
+  // 有时，在读取 DICOM 头数据之前就指定了类型。这种情况没有问题，但对于颜色数据，
+  // 由于颜色数据指定错误的类型，所以在这种情况下
+  // 但对于颜色数据，由于颜色数据会指定错误的类型，所以在这种情况下不要使用目标缓冲区。
   let invalidType =
     isColorImage(imageFrame.photometricInterpretation) &&
     options.targetBuffer?.offset === undefined;
 
   const willScale = options.preScale?.enabled;
 
+  // 判断是否有 缩放参数中是否有 浮点数
   const hasFloatRescale =
     willScale &&
     Object.values(options.preScale.scalingParameters).some(
@@ -79,11 +83,18 @@ function postProcessDecodedPixels(imageFrame, options, start, decodeConfig) {
   const disableScale =
     !options.preScale.enabled || (!canRenderFloat && hasFloatRescale);
 
+  // const disableScale = false;
+
   const type = options.targetBuffer?.type;
 
   // if there is a type, we need to check whether the min and max AFTER scale
   // are actually within the range of the type. If not, we need to convert the
   // pixel data to the correct type.
+
+  // 如果有类型，我们需要检查缩放后的最小值和最大值是否在类型的范围内。
+  // 如果不在范围内，我们需要将像素数据转换为正确的类型。
+
+  // 目前我们遇到的情况下这段代码不会执行
   if (type && options.preScale.enabled && !disableScale) {
     const { rescaleSlope, rescaleIntercept } =
       options.preScale.scalingParameters;
@@ -129,7 +140,9 @@ function postProcessDecodedPixels(imageFrame, options, start, decodeConfig) {
     const isSlopeAndInterceptNumbers =
       typeof rescaleSlope === 'number' && typeof rescaleIntercept === 'number';
 
-    if (isSlopeAndInterceptNumbers) {
+    const isImageRGB = imageFrame.photometricInterpretation === 'RGB';
+
+    if (isSlopeAndInterceptNumbers && !isImageRGB) {
       applyModalityLUT(pixelDataArray, scalingParameters);
       imageFrame.preScale = {
         ...options.preScale,
@@ -137,7 +150,7 @@ function postProcessDecodedPixels(imageFrame, options, start, decodeConfig) {
       };
 
       // calculate the min and max after scaling
-      const { rescaleIntercept, rescaleSlope, suvbw } = scalingParameters;
+      let { rescaleIntercept, rescaleSlope, suvbw } = scalingParameters;
       minAfterScale = rescaleSlope * minBeforeScale + rescaleIntercept;
       maxAfterScale = rescaleSlope * maxBeforeScale + rescaleIntercept;
 
@@ -147,6 +160,7 @@ function postProcessDecodedPixels(imageFrame, options, start, decodeConfig) {
       }
     }
   } else if (disableScale) {
+    // TODO: 这里主要是做了一个提示，这个图片的 Dicom 标签中进行了 preScale 但是在渲染图片的时候没有进行 preScale
     imageFrame.preScale = {
       enabled: true,
       scaled: false,

@@ -899,6 +899,8 @@ class PlanarFreehandROITool extends ContourSegmentationBaseTool {
     const jDelta = 0.01 * (jMax - jMin);
     const kDelta = 0.01 * (kMax - kMin);
 
+    // floor 向下取整
+    // ceil 向上取整
     iMin = Math.floor(iMin - iDelta);
     iMax = Math.ceil(iMax + iDelta);
     jMin = Math.floor(jMin - jDelta);
@@ -918,11 +920,15 @@ class PlanarFreehandROITool extends ContourSegmentationBaseTool {
     let curRow = 0;
     let intersections = [];
     let intersectionCounter = 0;
+
+    // 这段代码似乎是关键
     const pointsInShape = voxelManager.forEach(
       this.configuration.statsCalculator.statsCallback,
       {
         imageData,
         isInObject: (pointLPS, _pointIJK) => {
+          console.log('这里会遍历很多世坐标！', pointLPS);
+
           let result = true;
           const point = viewport.worldToCanvas(pointLPS);
           if (point[1] != curRow) {

@@ -12,6 +12,8 @@ const workerFn = () => {
 };
 
 function init(options: LoaderOptions = {}): void {
+  console.log("cornerstone dicomImageLoader version: Modified - 3.10.30")
+
   // setting options should happen first, since we use the options in the
   // cornerstone set
   // DO NOT CHANGE THE ORDER OF THESE TWO LINES!

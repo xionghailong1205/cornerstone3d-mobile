@@ -23,6 +23,8 @@ export default function voiSyncCallback(
   options?: { syncInvertState?: boolean; syncColormap?: boolean }
 ): void {
   const eventDetail = modifiedEvent.detail;
+  // TODO 检查 eventDetail 中的 source viewport 中的卷信息 并且根据 target 窗口的信息判断是否需要同步 VOI
+
   const { volumeId, range, invertStateChanged, invert, colormap } = eventDetail;
 
   const renderingEngine = getRenderingEngine(targetViewport.renderingEngineId);
@@ -49,9 +51,16 @@ export default function voiSyncCallback(
   if (tViewport instanceof BaseVolumeViewport) {
     const isFusion = tViewport._actors && tViewport._actors.size > 1;
     if (isFusion) {
+      // 这里会检测到要更新的窗口是否为融合窗口，如果为融合窗口便会更新对应的 volume 的属性
       tViewport.setProperties(tProperties, volumeId);
     } else {
-      tViewport.setProperties(tProperties);
+      // 正常窗口
+      const targetVolumeId = tViewport.getVolumeId();
+      if (targetVolumeId === volumeId) {
+        tViewport.setProperties(tProperties);
+      } else {
+        // 不是相同 volume 不同步 voi
+      }
     }
   } else if (tViewport instanceof StackViewport) {
     tViewport.setProperties(tProperties);

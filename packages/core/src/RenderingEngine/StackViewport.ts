@@ -166,9 +166,10 @@ class StackViewport extends Viewport {
   private voiRange: VOIRange;
   private voiUpdatedWithSetProperties = false;
   private VOILUTFunction: VOILUTFunctionType;
-  //
+  // 我现在更关注这个函数 如何控制图像像素处理
   private invert = false;
   // The initial invert of the image loaded as opposed to the invert status of the viewport itself (see above).
+  // 加载的图像的初始反转，与视口本身的反转状态相反（见上文）。
   private initialInvert = false;
   private initialTransferFunctionNodes = null;
   private interpolationType: InterpolationType;
@@ -658,6 +659,7 @@ class StackViewport extends Viewport {
    VOI (Value of Interest), color inversion, interpolation type, and image rotation.
    If setProperties is called for the first time, the provided properties will
    become the default settings for all images in the stack in case the resetPropertiese need to be called
+   如果首次调用 setProperties, 则提供的属性将称为堆栈中所有图像的默认设置，以便在需要调用 resetProperties 时生效
    @param properties - An object containing the properties to be set.
    @param properties.colormap - Specifies the colormap for the viewport.
    @param properties.voiRange - Defines the lower and upper Value of Interest (VOI) to be applied.
@@ -1252,8 +1254,11 @@ class StackViewport extends Viewport {
     this.invert = invert;
   }
 
+  // 执行像素反转的入口函数
   private setInvertColorGPU(invert: boolean): void {
     const defaultActor = this.getDefaultActor();
+
+    // 我们可以在这里观察我们操作的 actor
 
     if (!defaultActor) {
       return;
@@ -1675,7 +1680,13 @@ class StackViewport extends Viewport {
     numberOfComponents,
     pixelArray,
   }) {
+    // pixelArray is a typed array, so we can use its constructor to create a new one
     const values = new pixelArray.constructor(pixelArray.length);
+
+    // TODO: 我们在这里可以添加一个简单的占位值，但是 ForEach 的效率太低
+    // values.forEach((_, index) => {
+    //   values[index] = 20;
+    // })
 
     // Todo: I guess nothing should be done for use16bit?
     const scalarArray = vtkDataArray.newInstance({
@@ -1760,6 +1771,7 @@ class StackViewport extends Viewport {
       'stack'
     );
 
+    // 一般来说就 this
     this.imagesLoader = imageRetrieveConfiguration
       ? (imageRetrieveConfiguration.create || createProgressive)(
           imageRetrieveConfiguration
@@ -1885,6 +1897,7 @@ class StackViewport extends Viewport {
 
     // Update the pixel data in the vtkImageData object with the pixelData
     // from the loaded Cornerstone image
+    // 使用加载的 Cornerstone 图像中的 pixelData 更新 vtkImageData 对象中的像素数据
     updateVTKImageDataWithCornerstoneImage(this._imageData, image);
   }
 
@@ -1910,7 +1923,7 @@ class StackViewport extends Viewport {
     imageIdIndex: number
   ): Promise<string> {
     return new Promise((resolve, reject) => {
-      // 1. Load the image using the Image Loader
+      // 使用 Image Loader 加载 Image
       function successCallback(
         image: IImage,
         imageIdIndex: number,
@@ -1919,6 +1932,8 @@ class StackViewport extends Viewport {
         // Perform this check after the image has finished loading
         // in case the user has already scrolled away to another image.
         // In that case, do not render this image.
+        // 如果用户已经滚动到另一张图片，请在图片加载完成后执行此检查。
+        // 如果已经滚动到另一张图片，就不渲染此图片。
         if (this.currentImageIdIndex !== imageIdIndex) {
           return;
         }
@@ -2063,18 +2078,28 @@ class StackViewport extends Viewport {
   public successCallback(imageId, image) {
     const imageIdIndex = this.imageIds.indexOf(imageId);
     // Todo: trigger an event to allow applications to hook into END of loading state
+    // 触发事件以允许应用程序进入加载状态的结束
     // Currently we use loadHandlerManagers for this
+    // 目前我们使用 loadHandlerManagers 来实现这一点
     // Perform this check after the image has finished loading
+    // 图像加载完成后执行此检查
     // in case the user has already scrolled away to another image.
+    // 以防用户已经滚动到另一张图片。
     // In that case, do not render this image.
+    // 在那种情况下不渲染这张图。
+
+    // 触发信息，允许应用程序进入加载结束状态。目前我们使用 loadHandlerManagers 来实现此目的。在图片加载完成后执行此检查。以防用户已经滚动到另一张图片。在在这种情况下，请勿渲染此图片。
     if (this.currentImageIdIndex !== imageIdIndex) {
       return;
     }
 
     // If Photometric Interpretation is not the same for the next image we are trying to load
+    // 如果我们尝试加载的下一张图像的光度解释不同，使栈无效以重新创建 VTK 图像数据，
     // invalidate the stack to recreate the VTK imageData.  Get the PMI from
     // the base csImage if imageFrame isn't defined, which happens when the images
     // come from the volume
+
+    // 判断光学解释是否相同
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const csImgFrame = (this.csImage as any)?.imageFrame;
     const imgFrame = image?.imageFrame;
@@ -2137,6 +2162,7 @@ class StackViewport extends Viewport {
     return options;
   }
 
+  // 加载图像的逻辑相关的逻辑
   public async loadImages(
     imageIds: string[],
     listener: ImageLoadListener
@@ -2149,6 +2175,10 @@ class StackViewport extends Viewport {
 
         return loadAndCacheImage(imageId, options).then(
           (image) => {
+            // 我们在这个位置尝试 fix bug
+            // 加载完成 image
+            // console.log(image)
+
             listener.successCallback(imageId, image);
             return imageId;
           },
@@ -2159,7 +2189,10 @@ class StackViewport extends Viewport {
         );
       })
     );
+
     const errorList = resultList.filter((item) => item.status === 'rejected');
+
+    // 我们这里有什么办法重新加载吗？
     if (errorList && errorList.length) {
       const event = new CustomEvent(Events.IMAGE_LOAD_ERROR, {
         detail: errorList,
@@ -2167,9 +2200,11 @@ class StackViewport extends Viewport {
       });
       eventTarget.dispatchEvent(event);
     }
+
     return resultList;
   }
 
+  // 我现在不知道这个函数有什么用，是做什么的
   private _loadAndDisplayImageGPU(imageId: string, imageIdIndex: number) {
     if (!imageId) {
       console.warn('No image id set yet to load');
@@ -2183,6 +2218,7 @@ class StackViewport extends Viewport {
     };
     triggerEvent(this.element, Events.PRE_STACK_NEW_IMAGE, eventDetail);
 
+    // 调用这个类中的 loadImages 函数
     return this.imagesLoader.loadImages([imageId], this).then((v) => {
       return imageId;
     });
@@ -2204,6 +2240,7 @@ class StackViewport extends Viewport {
    *
    * @param image - The Cornerstone image object to render.
    */
+  // 这个应该只是一个实用工具，用来一次性渲染
   public renderImageObject = (image) => {
     this._setCSImage(image);
 
@@ -2214,6 +2251,8 @@ class StackViewport extends Viewport {
     renderFn.call(this, image);
   };
 
+  // 我们还不清楚 preScaled 的作用是什么
+  // prescaled 是用来计算窗宽窗位偏移的
   private _setCSImage = (image) => {
     image.isPreScaled = image.preScale?.scaled;
     this.csImage = image;
@@ -2279,14 +2318,23 @@ class StackViewport extends Viewport {
 
   /**
    * This method is used to add images to the stack viewport.
+   * 此方法用于将图像添加到堆栈视口
    * It takes an array of stack inputs, each containing an imageId and an actor UID.
+   * 它接受一个堆栈输入数组，每个输入包含一个 imageId 和一个 Actor UID.
    * For each stack input, it retrieves the image from the cache and creates a VTK image data object.
+   * 对于每个堆栈输入，它从缓存中检索图像并创建一个 VTK 图像数据对象.
    * It then creates an actor mapper for the image data and adds it to the list of actors.
+   * 然后，它为图像数据创建一个演员映射器并将其添加到演员列表中。
    * Finally, it sets the actors for the stack viewport.
+   * 最后，它为堆栈视口设置 actors
+   *
+   * 这个是给别的 api 调用的
    *
    * @param  stackInputs - An array of stack inputs, each containing an image ID and an actor UID.
    */
   public addImages(stackInputs: IStackInput[]) {
+    alert('如果后续要做 DSA 数字减影 我们可以在这里做过滤');
+
     const actors = [];
     stackInputs.forEach((stackInput) => {
       const { imageId, ...rest } = stackInput;
@@ -2303,6 +2351,9 @@ class StackViewport extends Viewport {
         numberOfComponents,
         pixelArray: image.voxelManager.getScalarData(),
       });
+
+      console.log('创建的 imageData:', imagedata);
+
       const imageActor = this.createActorMapper(imagedata);
       if (imageActor) {
         actors.push({
@@ -2319,21 +2370,27 @@ class StackViewport extends Viewport {
     this.addActors(actors);
   }
 
+  // 我们目前关注于这个函数
   /**
    * It updates the volume actor with the retrieved cornerstone image.
+   * 它使用检索到的基石图像更新体积 actor.
    * It first checks if the new image has the same dimensions, spacings, and
    * dimensions of the previous one: 1) If yes, it updates the pixel data 2) if not,
    * it creates a whole new volume actor for the image.
    * Note: Camera gets reset for both situations. Therefore, each image renders at
    * its exact 3D location in the space, and both image and camera moves while scrolling.
    *
+   * 使用检索到的
    * @param image - Cornerstone image
    * @returns
    */
   private _updateActorToDisplayImageId(image) {
     // This function should do the following:
+    // 此函数应执行以下操作:
     // - Get the existing actor's vtkImageData that is being used to render the current image and check if we can reuse the vtkImageData that is in place (i.e. do the image dimensions and data type match?)
+    // 获取用于渲染当前图像的现有 actor 的 vtkImageData，并检查我们是否可以重用现有的 vtkImageData（即图像尺寸和数据类型是否匹配？）
     // - If we can reuse it, replace the scalar data under the hood
+    // 如果可以重用它，则在幕后替换标量数据
     // - If we cannot reuse it, create a new actor, remove the old one, and reset the camera
 
     // 2. Check if we can reuse the existing vtkImageData object, if one is present.
@@ -2384,10 +2441,14 @@ class StackViewport extends Viewport {
       imagePixelModule,
     } = this.getImageDataMetadata(image);
 
+    // 影像大小不一致就无法使用同一个 actor 了
+
     // 3b. If we cannot reuse the vtkImageData object (either the first render
     // or the size has changed), create a new one
 
     const pixelArray = image.voxelManager.getScalarData();
+
+    // 创建一个空像素的容器
     this._createVTKImageData({
       origin,
       direction,
@@ -2399,6 +2460,7 @@ class StackViewport extends Viewport {
 
     // Set the scalar data of the vtkImageData object from the Cornerstone
     // Image's pixel data
+    // TODO: 使用加载出来的 数据 去填充纹理
     this._updateVTKImageDataFromCornerstoneImage(image);
 
     // Create a VTK Image Slice actor to display the vtkImageData object
@@ -2466,6 +2528,7 @@ class StackViewport extends Viewport {
     if (this.voiRange && this.voiUpdatedWithSetProperties) {
       return this.voiRange;
     }
+
     const { windowCenter, windowWidth, voiLUTFunction } = image;
 
     let voiRange = this._getVOIRangeFromWindowLevel(
@@ -2538,12 +2601,14 @@ class StackViewport extends Viewport {
     }
 
     // Update the state of the viewport to the new imageIdIndex;
+    // 将视口状态更新为新的 imageIdIndex
     this.currentImageIdIndex = imageIdIndex;
     this.hasPixelSpacing = true;
     this.viewportStatus = ViewportStatus.PRE_RENDER;
 
     // Todo: trigger an event to allow applications to hook into START of loading state
     // Currently we use loadHandlerManagers for this
+    // 触发一个时间，允许应用程序挂接到加载状态的开始，目前我们使用 loadHandlerManagers 来实现这一点
     const imageId = await this._loadAndDisplayImage(
       this.imageIds[imageIdIndex],
       imageIdIndex
@@ -3188,6 +3253,7 @@ class StackViewport extends Viewport {
     }
   }
 
+  // 通过 CPU 渲染
   public customRenderViewportToCanvas = () => {
     if (!this.useCPURendering) {
       throw new Error(
@@ -3245,6 +3311,7 @@ class StackViewport extends Viewport {
     triggerEvent(this.element, Events.COLORMAP_MODIFIED, eventDetail);
   }
 
+  // 初始化不会使用这个设置色谱，可能是由一个默认色谱
   private setColormapGPU(colormap: ColormapPublic) {
     const ActorEntry = this.getDefaultActor();
     const actor = ActorEntry.actor as ImageActor;

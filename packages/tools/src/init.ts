@@ -28,6 +28,8 @@ let csToolsInitialized = false;
  * initialize the tool.
  */
 export function init(defaultConfiguration = {} as Config): void {
+  console.log('cornerstone tool version: Modified - 3.10.30');
+
   if (csToolsInitialized) {
     return;
   }

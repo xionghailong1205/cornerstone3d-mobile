@@ -39,10 +39,12 @@ export default function filterAnnotationsWithinSlice(
         // This code is run to set the annotation view plane normal
         // for historical data which was saved without the normal.
         const { referencedImageId } = td.metadata;
+
         const { imageOrientationPatient } = metaData.get(
           'imagePlaneModule',
           referencedImageId
         );
+
         const rowCosineVec = vec3.fromValues(
           imageOrientationPatient[0],
           imageOrientationPatient[1],
@@ -60,9 +62,11 @@ export default function filterAnnotationsWithinSlice(
         vec3.cross(annotationViewPlaneNormal, rowCosineVec, colCosineVec);
         td.metadata.viewPlaneNormal = annotationViewPlaneNormal;
       }
+
       const isParallel =
         Math.abs(vec3.dot(viewPlaneNormal, annotationViewPlaneNormal)) >
         PARALLEL_THRESHOLD;
+      // Math.cos(Math.PI / 18);
 
       return annotationViewPlaneNormal && isParallel;
     }
@@ -75,6 +79,8 @@ export default function filterAnnotationsWithinSlice(
 
   // Annotation should be within the slice, which means that it should be between
   // camera's focalPoint +/- spacingInNormalDirection.
+
+  // 注释应位于切片内，这意味着它应该位于相机的焦点 +/- 法线方向间距之间。
 
   const halfSpacingInNormalDirection = spacingInNormalDirection / 2;
   const { focalPoint } = camera;

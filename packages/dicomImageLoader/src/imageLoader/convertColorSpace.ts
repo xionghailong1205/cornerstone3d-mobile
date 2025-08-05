@@ -11,7 +11,10 @@ function convertRGB(imageFrame, colorBuffer, useRGBA) {
   if (imageFrame.planarConfiguration === 0) {
     convertRGBColorByPixel(imageFrame.pixelData, colorBuffer, useRGBA);
   } else {
-    convertRGBColorByPlane(imageFrame.pixelData, colorBuffer, useRGBA);
+    // do nothing
+    // convertRGBColorByPlane(imageFrame.pixelData, colorBuffer, useRGBA);
+    // 现在场地出现错误的 RGB 转过的图像有错误的头文件导致渲染出错，为了 fix 这个问题我们这里先忽略这个头文件
+    convertRGBColorByPixel(imageFrame.pixelData, colorBuffer, useRGBA);
   }
 }
 
@@ -24,7 +27,7 @@ function convertYBRFull(imageFrame, colorBuffer, useRGBA) {
 }
 
 export default function convertColorSpace(imageFrame, colorBuffer, useRGBA) {
-  // convert based on the photometric interpretation
+  // 根据光度解释进行转换
   if (imageFrame.photometricInterpretation === 'RGB') {
     convertRGB(imageFrame, colorBuffer, useRGBA);
   } else if (imageFrame.photometricInterpretation === 'YBR_RCT') {

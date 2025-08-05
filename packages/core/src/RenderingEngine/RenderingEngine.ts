@@ -1165,6 +1165,7 @@ class RenderingEngine {
    * canvas for vtk.js. This is a bulk rendering step for all Volume and Stack
    * viewports when GPU rendering is available.
    */
+  // 只是执行绘制逻辑
   private performVtkDrawCall() {
     // Render all viewports under vtk.js' control.
     const { offscreenMultiRenderWindow } = this;

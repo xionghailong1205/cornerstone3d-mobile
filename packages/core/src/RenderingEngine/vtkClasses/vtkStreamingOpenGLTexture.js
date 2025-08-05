@@ -2,6 +2,10 @@ import macro from '@kitware/vtk.js/macros';
 import vtkOpenGLTexture from '@kitware/vtk.js/Rendering/OpenGL/Texture';
 import cache from '../../cache/cache';
 import { getConstructorFromType } from '../../utilities/getBufferConfiguration';
+import vtkDataArray from '@kitware/vtk.js/Common/Core/DataArray';
+// import vtkOpenGLTexture from './Texture';
+
+const { VtkDataTypes } = vtkDataArray;
 
 /**
  * Converts the input data array to the specified data type
@@ -65,6 +69,129 @@ function vtkStreamingOpenGLTexture(publicAPI, model) {
     return isScalingApplied;
   };
 
+  // 我们在这里做一个简单的 fork
+  /**
+   * Updates the data array to match the required data type for OpenGL.
+   *
+   * This function takes the input data and converts it to the appropriate
+   * format required by the OpenGL texture, based on the specified data type.
+   *
+   * @param {string} dataType - The original data type of the input data.
+   * @param {Array} data - The input data array that needs to be updated.
+   * @param {boolean} [depth=false] - Indicates whether the data is a 3D array.
+   * @param {Array<Extent>} imageExtents only consider these image extents (default: [])
+   * @returns {Array} The updated data array that matches the OpenGL data type.
+   */
+  publicAPI.updateArrayDataTypeForGL = (
+    dataType,
+    data,
+    depth = false,
+    imageExtents = []
+  ) => {
+    const pixData = [];
+    let pixCount = model.width * model.height * model.components;
+    if (depth) {
+      pixCount *= model.depth;
+    }
+
+    // 我们可以确定的是我们的卷内部的 DataType 都是 int16 但是 VTK 模型内部的 openGLDataType 似乎在手机和电脑上不相同
+    // alert(`模型的 OpenGLDataType: ${model.openGLDataType}`)
+
+    const onlyUpdateExtents = !!imageExtents.length;
+
+    // if the opengl data type is float
+    // then the data array must be float
+    if (
+      dataType !== VtkDataTypes.FLOAT &&
+      model.openGLDataType === model.context.FLOAT
+    ) {
+      for (let idx = 0; idx < data.length; idx++) {
+        if (data[idx]) {
+          if (onlyUpdateExtents) {
+            pixData.push(readExtents(data[idx], imageExtents, Float32Array));
+          } else {
+            const dataArrayToCopy =
+              data[idx].length > pixCount
+                ? data[idx].subarray(0, pixCount)
+                : data[idx];
+            pixData.push(new Float32Array(dataArrayToCopy));
+          }
+        } else {
+          pixData.push(null);
+        }
+      }
+    }
+
+    // if the opengl data type is ubyte
+    // then the data array must be u8, we currently simply truncate the data
+    if (
+      dataType !== VtkDataTypes.UNSIGNED_CHAR &&
+      model.openGLDataType === model.context.UNSIGNED_BYTE
+    ) {
+      alert('bingo u8');
+
+      for (let idx = 0; idx < data.length; idx++) {
+        if (data[idx]) {
+          if (onlyUpdateExtents) {
+            pixData.push(readExtents(data[idx], imageExtents, Uint8Array));
+          } else {
+            const dataArrayToCopy =
+              data[idx].length > pixCount
+                ? data[idx].subarray(0, pixCount)
+                : data[idx];
+            pixData.push(new Uint8Array(dataArrayToCopy));
+          }
+        } else {
+          pixData.push(null);
+        }
+      }
+    }
+
+    // if the opengl data type is half float
+    // then the data array must be u16
+    let halfFloat = false;
+    if (model._openGLRenderWindow.getWebgl2()) {
+      halfFloat = model.openGLDataType === model.context.HALF_FLOAT;
+    } else {
+      const halfFloatExt = model.context.getExtension('OES_texture_half_float');
+      halfFloat =
+        halfFloatExt && model.openGLDataType === halfFloatExt.HALF_FLOAT_OES;
+    }
+
+    if (halfFloat) {
+      for (let idx = 0; idx < data.length; idx++) {
+        if (data[idx]) {
+          const src = onlyUpdateExtents
+            ? readExtents(data[idx], imageExtents)
+            : data[idx];
+          const newArray = new Uint16Array(
+            onlyUpdateExtents ? src.length : pixCount
+          );
+          const newArrayLen = newArray.length;
+          for (let i = 0; i < newArrayLen; i++) {
+            newArray[i] = toHalf(src[i]);
+          }
+          pixData.push(newArray);
+        } else {
+          pixData.push(null);
+        }
+      }
+    }
+
+    // The output has to be filled
+    if (pixData.length === 0) {
+      for (let i = 0; i < data.length; i++) {
+        pixData.push(
+          onlyUpdateExtents && data[i]
+            ? readExtents(data[i], imageExtents)
+            : data[i]
+        );
+      }
+    }
+
+    return pixData;
+  };
+
   /**
    * This function updates the GPU texture memory to match the current
    * representation of data held in RAM.
@@ -98,6 +225,9 @@ function vtkStreamingOpenGLTexture(publicAPI, model) {
    */
   const superModified = publicAPI.modified;
   publicAPI.setUpdatedFrame = (frameIndex) => {
+    // console.trace()
+    // return
+
     model.updatedFrames[frameIndex] = true;
     superModified();
   };
@@ -119,19 +249,29 @@ function vtkStreamingOpenGLTexture(publicAPI, model) {
     }
   };
 
+  // Add 7.1 fork getDefaultDataType
+  // 目前的 Bug 和更新纹理似乎没有关系
   function updateTextureImagesUsingVoxelManager() {
     const volume = cache.getVolume(model.volumeId);
     const imageIds = volume.imageIds;
+
     for (let i = 0; i < model.updatedFrames.length; i++) {
+      // 唯一入口函数
+      // break
+
       if (model.updatedFrames[i]) {
         // find the updated frames
         const image = cache.getImage(imageIds[i]);
+
+        // 这个时候可能是灰色数据
+
         if (!image) {
           // console.debug('image not found', imageIds[i]);
           continue;
         }
 
         let data = image.voxelManager.getScalarData();
+
         const gl = model.context;
 
         if (volume.dataType !== data.constructor.name) {

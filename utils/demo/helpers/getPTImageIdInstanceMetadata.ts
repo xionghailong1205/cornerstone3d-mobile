@@ -12,6 +12,8 @@ export default function getPTImageIdInstanceMetadata(
   const ptImageModule = metaData.get('petImageModule', imageId);
 
   if (!petSequenceModule) {
+    // 问题出现在这里
+
     throw new Error('petSequenceModule metadata is required');
   }
 

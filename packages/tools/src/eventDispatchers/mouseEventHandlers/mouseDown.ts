@@ -69,14 +69,17 @@ export default function mouseDown(evt: EventTypes.MouseDownEventType) {
 
   // Find all tools that might respond to this mouse down
   const isPrimaryClick = evt.detail.event.buttons === 1;
+
   const activeToolsWithEventBinding = getToolsWithModesForMouseEvent(
     evt,
     [Active],
     evt.detail.event.buttons as number
   );
+
   const passiveToolsIfEventWasPrimaryMouseButton = isPrimaryClick
     ? getToolsWithModesForMouseEvent(evt, [Passive])
     : undefined;
+
   const applicableTools = [
     ...(activeToolsWithEventBinding || []),
     ...(passiveToolsIfEventWasPrimaryMouseButton || []),

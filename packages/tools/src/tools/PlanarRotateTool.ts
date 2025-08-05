@@ -4,6 +4,8 @@ import { mat4, vec3 } from 'gl-matrix';
 import { BaseTool } from './base';
 import angleBetweenLines from '../utilities/math/angle/angleBetweenLines';
 import type { PublicToolProps, ToolProps, EventTypes } from '../types';
+import { throttle } from '../utilities';
+import type { Point3 } from 'packages/core/dist/esm/types';
 
 /**
  * The PlanarRotateTool is a tool that allows the user to rotate
@@ -50,8 +52,19 @@ class PlanarRotateTool extends BaseTool {
     const width = element.clientWidth;
     const height = element.clientHeight;
 
-    const centerCanvas: Types.Point2 = [width * 0.5, height * 0.5];
-    const centerWorld = viewport.canvasToWorld(centerCanvas);
+    // 我们希望围绕图像的中心点做旋转
+
+    //#region Add 将旋转中心点更改为 图像的中心
+    // TODO 之后向 cornerstone 代码库提交代码
+    const imageData = viewport.getImageData().imageData;
+    const imageDimensions = viewport.getImageData().dimensions;
+
+    const centerWorld = imageData.indexToWorld([
+      imageDimensions[0] / 2 - 1,
+      imageDimensions[1] / 2 - 1,
+      0,
+    ]) as Point3;
+    //#endregion
 
     let angle = angleBetweenLines(
       [startPointWorld, centerWorld],
@@ -63,6 +76,7 @@ class PlanarRotateTool extends BaseTool {
     const v1 = vec3.sub(vec3.create(), centerWorld, startPointWorld);
     const v2 = vec3.sub(vec3.create(), centerWorld, currentPointWorld);
     const cross = vec3.cross(vec3.create(), v1, v2);
+
     if (vec3.dot(viewPlaneNormal, cross) > 0) {
       angle = -angle;
     }
@@ -71,6 +85,7 @@ class PlanarRotateTool extends BaseTool {
       return;
     }
 
+    // this.test(viewport, angle);
     this.setAngle(viewport, angle);
   }
 
@@ -93,6 +108,8 @@ class PlanarRotateTool extends BaseTool {
 
     viewport.render();
   }
+
+  test = throttle(this.setAngle, 40);
 }
 
 PlanarRotateTool.toolName = 'PlanarRotate';

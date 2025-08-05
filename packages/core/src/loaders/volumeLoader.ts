@@ -85,6 +85,7 @@ function loadVolumeFromVolumeLoader(
   options?: VolumeLoaderOptions
 ): IVolumeLoadObject {
   const colonIndex = volumeId.indexOf(':');
+
   const scheme = volumeId.substring(0, colonIndex);
   let loader = volumeLoaders[scheme];
 

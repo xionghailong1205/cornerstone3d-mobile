@@ -29,6 +29,7 @@ function drawTextBox(
       padding: 25,
       centerX: false,
       centerY: true,
+      renderTextCenter: false,
     },
     options
   );
@@ -94,6 +95,7 @@ function _drawTextGroup(
       fill: color,
       'font-size': fontSize,
       'font-family': fontFamily,
+      'text-anchor': options.renderTextCenter ? 'middle' : '',
     };
 
     const textGroupAttributes = {

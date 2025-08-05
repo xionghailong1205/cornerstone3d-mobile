@@ -31,6 +31,8 @@ function vtkStreamingOpenGLVolumeMapper(publicAPI, model) {
    * @param {*} actor The actor to build the buffer objects for.
    */
   publicAPI.buildBufferObjects = (ren, actor) => {
+    // 我们是如何做到避免每次使用纹理时重新计算纹理
+
     const image = model.currentInput;
     if (!image) {
       return;
@@ -38,6 +40,7 @@ function vtkStreamingOpenGLVolumeMapper(publicAPI, model) {
 
     const vprop = actor.getProperty();
 
+    // 用于体绘制的抖动纹理
     if (!model.jitterTexture.getHandle()) {
       const oTable = new Uint8Array(32 * 32);
       for (let i = 0; i < 32 * 32; ++i) {
@@ -261,6 +264,7 @@ function vtkStreamingOpenGLVolumeMapper(publicAPI, model) {
       }
 
       if (shouldReset) {
+        // 只有第一次需要 Reset
         const norm16Ext = model.context.getExtension('EXT_texture_norm16');
         model.scalarTexture.setOglNorm16Ext(
           getCanUseNorm16Texture() ? norm16Ext : null
@@ -275,6 +279,7 @@ function vtkStreamingOpenGLVolumeMapper(publicAPI, model) {
           dataType,
         });
 
+        // 正常情况下这样做没有任何意义
         // const emptyDataTypeOfType = getConstructorFromType(dataType);
         // const emptyData = new emptyDataTypeOfType(dims[0] * dims[1] * dims[2]);
 
@@ -297,6 +302,7 @@ function vtkStreamingOpenGLVolumeMapper(publicAPI, model) {
 
         // since we don't have scalars we don't need to set graphics resource for the scalar texture
       } else {
+        // 初始化之后，更新纹理调用这个函数
         model.scalarTexture.deactivate();
         model.scalarTexture.update3DFromRaw();
       }
