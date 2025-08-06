@@ -11,6 +11,7 @@ interface ViewportConstructor {
   new (viewportInput: ViewportInput): IViewport;
 }
 
+// 将具体的窗口类映射到窗口类型.
 const viewportTypeToViewportClass: {
   [key: string]: ViewportConstructor;
 } = {
