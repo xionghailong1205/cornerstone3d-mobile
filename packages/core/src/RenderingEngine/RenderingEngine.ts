@@ -19,13 +19,17 @@ class RenderingEngine {
   private _implementation?: BaseRenderingEngine;
 
   constructor(id?: string) {
+    console.trace("创建渲染引擎！")
+
     const config = getConfiguration();
     const renderingEngineMode = config?.rendering?.renderingEngineMode;
 
     switch (renderingEngineMode) {
+      // 这个是老版本的平铺渲染引擎
       case RenderingEngineModeEnum.Tiled:
         this._implementation = new TiledRenderingEngine(id);
         break;
+      // 这个是新版本的上下文池渲染引擎
       case RenderingEngineModeEnum.ContextPool:
         this._implementation = new ContextPoolRenderingEngine(id);
         break;
@@ -112,6 +116,10 @@ class RenderingEngine {
     viewportId?: string
   ): VtkOffscreenMultiRenderWindow {
     return this._implementation.getOffscreenMultiRenderWindow(viewportId);
+  }
+
+  public Debug() {
+    return this._implementation.Debug();
   }
 }
 

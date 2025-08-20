@@ -64,14 +64,17 @@ export interface LocalVolumeOptions {
 
 const volumeLoaders = {};
 
+// 在所使用的 volume loader 在 volumeId 中未指定的时候, 我们默认使用 cornerstoneStreamingImageVolumeLoader
 let unknownVolumeLoader =
   cornerstoneStreamingImageVolumeLoader as unknown as VolumeLoaderFn;
 
 /**
  * Load a volume using a registered Cornerstone Volume Loader.
+ * 使用已注册的 Cornerstone 卷加载器加载卷。
  *
  * The volume loader that is used will be
  * determined by the volume loader scheme matching against the volumeId.
+ * 使用的卷卷加载器将由与卷 ID 匹配的卷加载器方案决定.
  *
  * @param volumeId - A Cornerstone Volume Object's volumeId
  * @param options - Options to be passed to the Volume Loader. Options
@@ -84,9 +87,11 @@ function loadVolumeFromVolumeLoader(
   volumeId: string,
   options?: VolumeLoaderOptions
 ): IVolumeLoadObject {
+  // 获取冒号字符在字符串中的 Index
   const colonIndex = volumeId.indexOf(':');
 
   const scheme = volumeId.substring(0, colonIndex);
+
   let loader = volumeLoaders[scheme];
 
   if (loader === undefined || loader === null) {
@@ -156,6 +161,10 @@ export function loadVolume(
  * Loads an image given an volumeId and optional priority and returns a promise which will resolve to
  * the loaded image object or fail if an error occurred. The image is stored in the cache.
  *
+ * 根据指定卷 ID 和可选优先级加载图像, 并返回一个 Promise, 该 Promise 将解析已加载的图像对象, 如果发生错误则失败. 图像将存储在缓存中.
+ *
+ * 这段英文似乎是从别的函数中复制过来的
+ *
  * @param volumeId - A Cornerstone Image Object's volumeId
  * @param options - Options to be passed to the Volume Loader
  *
@@ -183,8 +192,10 @@ export async function createAndCacheVolume(
 
   return volumeLoadObject.promise;
 }
+
 /**
  * Creates and caches a new volume based on a reference volume's metadata.
+ * 根据参考卷的元数据创建并缓存新卷.
  *
  * @param referencedVolumeId - The volumeId from which the new volume will get its metadata
  * @param options - Configuration options for the derived volume
@@ -287,6 +298,7 @@ export async function createAndCacheVolumeFromImages(
   }
 
   // check if imageIds are already in the cache
+  // 检查 imageIds 是否已经在缓存中
   const imageIdsToLoad = imageIds.filter((imageId) => !cache.getImage(imageId));
 
   if (imageIdsToLoad.length === 0) {
@@ -346,9 +358,11 @@ export function createAndCacheVolumeFromImagesSync(
 
 /**
  * Creates and cache a volume based on a set of provided properties including
- * dimensions, spacing, origin, direction, metadata, scalarData. It should be noted that
- * scalarData should be provided for this function to work. If a volume with the same
+ * dimensions, spacing, origin, direction, metadata, scalarData.
+ * 根据一组提供的属性（包括尺寸、间距、原点、方向、元数据和标量数据）创建并缓存一个卷。
+ * It should be noted that scalarData should be provided for this function to work. If a volume with the same
  * Id exists in the cache it returns it immediately.
+ * 需要注意的是, 必须提供标量数据才能使此函数正常工作. 如果函数中存在具有相同 ID 的卷, 则会立即返回该卷.
  * @param volumeId - Id of the generated volume
  * @param options - Object containing scalarData, metadata, dimensions, spacing, origin, direction
  * @returns ImageVolume

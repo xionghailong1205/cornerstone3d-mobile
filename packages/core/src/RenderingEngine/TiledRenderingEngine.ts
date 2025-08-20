@@ -643,6 +643,10 @@ class TiledRenderingEngine extends BaseRenderingEngine {
       sHeight,
     };
   }
+
+  Debug() {
+    // 暂时不需要实现，因为我们目前的逻辑已经没有不会使用到这个渲染引擎！
+  }
 }
 
 export default TiledRenderingEngine;

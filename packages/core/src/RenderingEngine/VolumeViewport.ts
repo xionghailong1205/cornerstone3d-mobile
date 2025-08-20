@@ -185,6 +185,10 @@ class VolumeViewport extends BaseVolumeViewport {
    * to set the orientation. The "acquisition" orientation is the orientation that
    * the volume was acquired in (scan axis).
    *
+   * 它设置相机的方向, 方向可以是以下之一: 轴向, 矢状面, 冠状面, 采集面.
+   * 使用 Enums.OrientationAxis 设置方向. 采集面. 使用 `Enums.OrientationAxis` 设置方向. "采集" 方向
+   * 是指采集体积的方向 (扫描轴).
+   *
    * @param orientation - The orientation to set the camera to.
    * @param immediate - Whether the `Viewport` should be rendered as soon as the camera is set.
    */
@@ -195,6 +199,7 @@ class VolumeViewport extends BaseVolumeViewport {
     let viewPlaneNormal, viewUp;
 
     // check if the orientation is a string or an object
+    // 检查方向是字符串还是对象
     if (typeof orientation === 'string') {
       if (orientation === OrientationAxis.ACQUISITION) {
         // Acquisition orientation is determined from the volume data

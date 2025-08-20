@@ -65,15 +65,33 @@ export function setCanvasCreator(canvasCreatorArg) {
   canvasCreator = canvasCreatorArg;
 }
 
+interface DebugMsgParams {
+  elementHeight: number;
+  devicePixelRatio: number;
+}
+
+export function debugMsg({
+  elementHeight,
+  devicePixelRatio
+}: DebugMsgParams) {
+  alert(`容器高度:${elementHeight}, 设备像素比:${devicePixelRatio}`);
+}
+
 /**
  * Create a canvas or returns the one that already exists for a given element.
+ * 创建一个画布，或返回给定元素已存在的画布。
  * It first checks if the element has a canvas, if not it creates one and returns it.
+ * 首先检查元素是否具有画布，如果没有，则创建一个并返回。
  * The canvas is updated for:
+ * 画布将更新为:
  *   1. width/height in screen pixels to completely cover the div element
+ *   1. 宽度/高度 (以屏幕像素为单位)，以完全覆盖 div 元素
  *   2. CSS width/height in CSS pixels to be the size of the physical screen pixels
  *      width and height (from #1)
+ *   2. CSS 宽度/高度 (以 CSS 像素为单位)，为物理屏幕像素的宽度和高度 (来自 #1)
  * This allows drawing to the canvas and having pixel perfect/exact drawing to
  * the physical screen pixels.
+ * 这样就可以在画布上进行绘制，并实现像素完美 / 精确地绘制到物理屏幕像素。
  *
  * @param element - An HTML Element
  * @returns canvas a Canvas DOM element
@@ -98,6 +116,11 @@ export function getOrCreateCanvas(element: HTMLDivElement): HTMLCanvasElement {
   const rect = internalDiv.getBoundingClientRect();
   const devicePixelRatio = window.devicePixelRatio || 1;
 
+  // debugMsg({
+  //   elementHeight: rect.height,
+  //   devicePixelRatio
+  // })
+
   // The width/height is the number of physical pixels which will completely
   // cover the div so that no pixels, fractional or full are left uncovered.
   // Thus, it is the ceiling of the CSS size times the physical pixels.
@@ -105,6 +128,7 @@ export function getOrCreateCanvas(element: HTMLDivElement): HTMLCanvasElement {
   // this hasn't been observed.
   const width = Math.ceil(rect.width * devicePixelRatio);
   const height = Math.ceil(rect.height * devicePixelRatio);
+
   canvas.width = width;
   canvas.height = height;
   // Reset the size of the canvas to be the number of physical pixels,

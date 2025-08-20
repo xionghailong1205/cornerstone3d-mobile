@@ -22,8 +22,11 @@ interface createVolumeActorInterface {
   blendMode?: BlendModes;
 }
 
+
+// Add 这个函数对于我后续开发 CPR 很关键
 /**
  * Creates a volume actor based on the provided properties.
+ * 根据提供的属性创建一个 volume actor
  *
  * @param props - The properties for creating the volume actor.
  * @param element - The HTMLDivElement where the volume actor will be rendered.
@@ -43,6 +46,8 @@ async function createVolumeActor(
 
   const imageVolume = await loadVolume(volumeId);
 
+  // 这里类型不够准确, 但是不影响后续使用
+  // TODO 虽然我们在这里后见了 actor 我们还要关注 后续是如何渲染的.
   if (!imageVolume) {
     throw new Error(
       `imageVolume with id: ${imageVolume.volumeId} does not exist`

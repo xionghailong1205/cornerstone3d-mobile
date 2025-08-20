@@ -5,6 +5,8 @@ import type { Metadata } from '../types';
  * It creates a metadata object for a volume given the imageIds that compose it.
  * It uses the first imageId to get the metadata.
  *
+ * 它根据组成卷的 imageId 为卷创建原数据对象. 它使用第一个 imageId 来获取元数据.
+ *
  * @param imageIds - array of imageIds
  * @returns The volume metadata
  */
@@ -27,6 +29,7 @@ export default function makeVolumeMetadata(imageIds: string[]): Metadata {
 
   // voiLutModule is not always present
   let voiLUTFunction;
+
   if (voiLutModule) {
     const { windowWidth, windowCenter } = voiLutModule;
     voiLUTFunction = voiLutModule?.voiLUTFunction;
@@ -63,6 +66,7 @@ export default function makeVolumeMetadata(imageIds: string[]): Metadata {
 
   // Map to dcmjs-style keywords. This is becoming the standard and makes it
   // Easier to swap out cornerstoneDICOMImageLoader at a later date.
+  // 我想要知道 cornerstoneDICOMImageLoader 是什么.
   return {
     BitsAllocated: bitsAllocated,
     BitsStored: bitsStored,

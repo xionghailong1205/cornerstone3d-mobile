@@ -29,6 +29,7 @@ import type { VtkOffscreenMultiRenderWindow } from '../types';
 import { StatsOverlay } from './helpers/stats';
 
 // Rendering engines seem to not like rendering things less than 2 pixels per side
+// 渲染引擎似乎不喜欢渲染每边小于 2 个像素的内容
 export const VIEWPORT_MIN_SIZE = 2;
 
 /**
@@ -81,10 +82,15 @@ abstract class BaseRenderingEngine {
    * Enables the requested viewport and add it to the viewports. It will
    * properly create the Stack viewport or Volume viewport:
    *
+   * 启用请求的视口并将其添加到视口中。它将正确创建堆栈视口或体积视口。
+   *
    * 1) Checks if the viewport is defined already, if yes, remove it first
+   * 1）检查视口是否已定义，如果是，则先将其移除。
    * 2) Checks if the viewport is using a custom rendering pipeline, if no,
    * it calculates a new offscreen canvas with the new requested viewport
+   * 2) 检查视口是否使用自定义渲染管线，如果不是，使用新请求的视口计算新的离屏画布
    * 3) Adds the viewport
+   * 3) 添加视口
    *
    *
    * ```
@@ -123,6 +129,7 @@ abstract class BaseRenderingEngine {
     }
 
     // 2.a) See if viewport uses a custom rendering pipeline.
+    // 目前不存在需要使用自定义渲染管道的视口类型
     const { type } = viewportInput;
 
     const viewportUsesCustomRenderingPipeline =
@@ -130,9 +137,11 @@ abstract class BaseRenderingEngine {
 
     // 2.b) Retrieving the list of viewports for calculation of the new size for
     // offScreen canvas.
+    // 检索窗口列表以计算屏幕外画布的新尺寸
 
     // If the viewport being added uses a custom pipeline, or we aren't using
     // GPU rendering, we don't need to resize the offscreen canvas.
+    // 如果添加的视口使用自定义管道，或者我们不使用GPU渲染，则不需要调整屏幕外画布的大小。
     if (!this.useCPURendering && !viewportUsesCustomRenderingPipeline) {
       this.enableVTKjsDrivenViewport(viewportInput);
     } else {
@@ -608,9 +617,11 @@ abstract class BaseRenderingEngine {
     const { clientWidth, clientHeight } = canvas;
 
     // Set the canvas to be same resolution as the client.
+    // 将画布的分辨率设置为与客户端相同。
     // Note: This ignores devicePixelRatio for now. We may want to change it in the
     // future but it has no benefit for the Cornerstone CPU rendering pathway at the
     // moment anyway.
+    // 注意: 此设置目前会忽略设备像素比（devicePixelRatio）. 我们未来可能会更改它，但目前它对 Cornerstone CPU 渲染路径没有任何好处。
     if (canvas.width !== clientWidth || canvas.height !== clientHeight) {
       canvas.width = clientWidth;
       canvas.height = clientHeight;
@@ -850,6 +861,8 @@ abstract class BaseRenderingEngine {
     viewport: IViewport,
     offScreenCanvas: HTMLCanvasElement
   ): EventTypes.ImageRenderedEventDetail;
+
+  abstract Debug(): void;
 }
 
 export default BaseRenderingEngine;

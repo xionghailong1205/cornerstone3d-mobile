@@ -188,6 +188,7 @@ class TrackballRotateTool extends BaseTool {
     const { element, currentPoints, lastPoints } = evt.detail;
     const currentPointsCanvas = currentPoints.canvas;
     const lastPointsCanvas = lastPoints.canvas;
+    // 配置中可以配置旋转增量度
     const { rotateIncrementDegrees } = this.configuration;
     const enabledElement = getEnabledElement(element);
     const { viewport } = enabledElement;

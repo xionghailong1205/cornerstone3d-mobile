@@ -1,10 +1,15 @@
 import { vtkOffscreenMultiRenderWindow } from './vtkClasses';
 import type { VtkOffscreenMultiRenderWindow } from '../types';
 
+// Add: 我还不知道这个多个 上下文的作用是什么
 /**
  * Manages a pool of WebGL contexts for parallel rendering.
  * Enables us distribute viewports across multiple contexts
  * for improved performance.
+ *
+ * 管理 WebGL 上下文池以实现并行渲染。
+ * 使我们能够在多个上下文之间分配视口，从而提高性能。
+ *
  */
 class WebGLContextPool {
   private contexts: VtkOffscreenMultiRenderWindow[] = [];

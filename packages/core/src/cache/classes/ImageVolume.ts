@@ -23,6 +23,7 @@ export interface vtkStreamingOpenGLTexture extends vtkOpenGLTexture {
 
 /** The base class for volume data. It includes the volume metadata
  * and the volume data along with the loading status.
+ * 卷数据的基类. 它包含 卷元数据 卷数据 以及 加载状态
  */
 export class ImageVolume {
   private _imageIds: string[];

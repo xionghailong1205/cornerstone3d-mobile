@@ -156,6 +156,8 @@ abstract class BaseVolumeViewport extends Viewport {
     orientation: OrientationAxis | OrientationVectors,
     resetCamera = true
   ) {
+    console.log(orientation)
+
     const { viewPlaneNormal, viewUp } =
       this._getOrientationVectors(orientation) || {};
     if (!viewPlaneNormal || !viewUp) {
@@ -1249,6 +1251,10 @@ abstract class BaseVolumeViewport extends Viewport {
    * For each entry, if a `blendMode` and/or `slabThickness` is defined, this will be set on the actor's
    * `VolumeMapper`.
    *
+   * 为 `volumeInputArray` 中定义的所有 volume 创建 Volume Actor.
+   * 对于每个输入, 如果提供了 `callback`, 它将被调用并传入新的 volume actor 作为参数.
+   * 对于每个输入, 如果定义了 `blendMode` 和/或 `slabThickness`, 这将被设置在 actor 的 `VolumeMapper` 上.
+   *
    * @param volumeInputArray - The array of `VolumeInput`s which define the volumes to add.
    * @param immediate - Whether the `Viewport` should be rendered as soon as volumes are added.
    */
@@ -1266,6 +1272,14 @@ abstract class BaseVolumeViewport extends Viewport {
       );
     }
 
+    // FrameOfReferenceUID 保证了多组数据集是在同一个坐标系中的
+
+    // 空间定位和关联： 确保同一系列中的所有图像都位于同一个空间坐标系内。
+    // 这对于重建三维模型、进行多平面重建（MPR）或显示轴向、冠状和矢状切片至关重要。
+
+    // 跨系列数据关联： 允许不同系列甚至不同模态（如 CT 和 MRI）的影像数据建立空间关系。
+    // 例如，在放射治疗（RT）中，通常会使用一个 CT 扫描系列来勾画肿瘤区域（Structure Set），然后将这些数据与一个 RT Plan 文件关联起来。
+    // FrameOfReferenceUID 就能确保这两个不同类型的文件引用的是同一个三维空间，从而保证医生勾画的肿瘤位置与实际治疗计划是精确对齐的。
     const FrameOfReferenceUID = firstImageVolume.metadata.FrameOfReferenceUID;
 
     this._isValidVolumeInputArray(volumeInputArray, FrameOfReferenceUID);
@@ -1278,6 +1292,7 @@ abstract class BaseVolumeViewport extends Viewport {
     const volumeActors = [];
 
     // One actor per volume
+    // 每个卷一个 actor
     for (let i = 0; i < volumeInputArray.length; i++) {
       const { volumeId, actorUID, slabThickness, ...rest } =
         volumeInputArray[i];
@@ -1475,6 +1490,7 @@ abstract class BaseVolumeViewport extends Viewport {
     };
   }
 
+  // 检查 VolumeInputArray 是否是一个合法的数组
   private async _isValidVolumeInputArray(
     volumeInputArray: IVolumeInput[],
     FrameOfReferenceUID: string
@@ -1482,6 +1498,7 @@ abstract class BaseVolumeViewport extends Viewport {
     const numVolumes = volumeInputArray.length;
 
     // Check all other volumes exist and have the same FrameOfReference
+    // 检查所有其他卷是否存在并且具有相同的 FrameOfReference
     for (let i = 1; i < numVolumes; i++) {
       const imageVolume = cache.getVolume(volumeInputArray[i].volumeId);
 
@@ -1732,6 +1749,7 @@ abstract class BaseVolumeViewport extends Viewport {
     return [worldCoord[0], worldCoord[1], worldCoord[2]];
   };
 
+  // 如果我们需要降低 VR 渲染的分辨率 必须兼容这里
   public canvasToWorldContextPool = (canvasPos: Point2): Point3 => {
     const vtkCamera = this.getVtkActiveCamera() as vtkSlabCameraType;
 
@@ -1909,6 +1927,7 @@ abstract class BaseVolumeViewport extends Viewport {
     return canvasCoordWithDPR;
   };
 
+  // COMP 如果我们要做降低 体绘制 分辨率的逻辑，必须兼容这里
   public worldToCanvasContextPool = (worldPos: Point3): Point2 => {
     const vtkCamera = this.getVtkActiveCamera() as vtkSlabCameraType;
 
@@ -1916,6 +1935,7 @@ abstract class BaseVolumeViewport extends Viewport {
      * NOTE: this is necessary because we want the coordinate transformation
      * respect to the view plane (plane orthogonal to the camera and passing to
      * the focal point).
+     *
      *
      * When vtk.js computes the coordinate transformations, it simply uses the
      * camera matrix (no ray casting).
@@ -2247,6 +2267,8 @@ abstract class BaseVolumeViewport extends Viewport {
   }
 
   private _addVolumeId(volumeId: string): void {
+    // 我们有一个 volumeIds 函数去做一个记录, 我们之后可能可以利用这个属性
+
     this.volumeIds.add(volumeId);
   }
 

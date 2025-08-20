@@ -267,6 +267,7 @@ class Viewport {
 
   /**
    * Returns the `vtkRenderer` responsible for rendering the `Viewport`.
+   * 返回负责渲染 "Viewport" 的 "vtkRenderer"
    *
    * @returns The `vtkRenderer` for the `Viewport`.
    */
@@ -865,6 +866,8 @@ class Viewport {
    *        Suggest using whole numbers or integer fractions (eg `1/3`)
    */
   protected setDisplayAreaScale(displayArea: DisplayArea): void {
+    alert("bingo!")
+
     const { scale = 1 } = displayArea;
     const canvas = this.canvas;
     const height = canvas.height;
@@ -938,6 +941,8 @@ class Viewport {
    *
    */
   protected setDisplayAreaFit(displayArea: DisplayArea) {
+    alert("检测 DisplayArea 功能的使用情况!")
+
     const { imageArea, imageCanvasPoint } = displayArea;
 
     const devicePixelRatio = window?.devicePixelRatio || 1;

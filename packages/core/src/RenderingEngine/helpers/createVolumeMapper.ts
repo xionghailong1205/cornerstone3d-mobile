@@ -5,9 +5,13 @@ import type vtkOpenGLTexture from '@kitware/vtk.js/Rendering/OpenGL/Texture';
 import vtkVolumeMapper from '@kitware/vtk.js/Rendering/Core/VolumeMapper';
 import vtkDataArray from '@kitware/vtk.js/Common/Core/DataArray';
 
+// Add: 后续 CPR 功能开发的关键函数
 /**
  * Given an imageData and a vtkOpenGLTexture, it creates a "shared" vtk volume mapper
  * from which various volume actors can be created.
+ *
+ * 给定一个 imageData 和一个 vtkOpenGLTexture, 它会创建一个 "共享" vtk volume mapper
+ * 从中可以创建各种 volume actor
  *
  * @param imageData - the vtkImageData object that contains the data to
  * render.
@@ -19,6 +23,7 @@ export default function createVolumeMapper(
   imageData: vtkImageData,
   vtkOpenGLTexture: vtkOpenGLTexture
 ): vtkVolumeMapper {
+  // TODO 确定数据来源
   const volumeMapper = vtkSharedVolumeMapper.newInstance();
 
   if (getConfiguration().rendering.preferSizeOverAccuracy) {
@@ -45,6 +50,9 @@ export default function createVolumeMapper(
  * Converts a shared mapper to a non-shared mapper. Sometimes we need to detach
  * a shared mapper and apply some changes to it, since otherwise, the changes
  * will be applied to all the mappers that share the same data.
+ *
+ * 将共享 mapper 转换为非共享 mapper.
+ * 有时我们需要分离共享映射器对其进行一些更改, 否则, 这些更改将应用于所有共享相同数据的映射器.
  *
  * @param sharedMapper - The shared mapper to convert.
  * @returns The converted volume mapper.

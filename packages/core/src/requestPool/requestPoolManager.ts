@@ -200,6 +200,8 @@ class RequestPoolManager {
    * Filter the requestPoolManager's pool of request based on the result of
    * provided filter function. The provided filter function needs to return false or true
    *
+   * 根据提供的过滤函数的结果,过滤 requestPoolManager 的请求池. 提供的过滤函数需要返回 false 或 true
+   *
    * @param filterFunction - The filter function for filtering of the requests to keep
    */
   public filterRequests(

@@ -497,6 +497,7 @@ export default class VoxelManager<T> {
     );
 
     // Return a default constructor (e.g., Float32Array) if no constructor is available
+    // 如果没有可用的构造函数, 则返回默认构造函数 (例如 Float32Array)
     return Float32Array as new (length: number) => PixelDataTypedArray;
   }
 
@@ -571,10 +572,13 @@ export default class VoxelManager<T> {
 
   /**
    * Retrieves the slice data for a given slice view.
+   * 检索给定切片视图的切片数据.
+   * 这个函数不会用到渲染上.
    *
    * @param sliceViewInfo - An object containing information about the slice view.
    * @param sliceViewInfo.sliceIndex - The index of the slice.
    * @param sliceViewInfo.slicePlane - The axis of the slice (0 for YZ plane, 1 for XZ plane, 2 for XY plane).
+   * C:\Users\xiong\Downloads\平面参考
    * @returns A typed array containing the pixel data for the specified slice.
    * @throws Error if an invalid slice axis is provided.
    */
@@ -592,6 +596,7 @@ export default class VoxelManager<T> {
     let sliceSize: number;
     const SliceDataConstructor = this.getConstructor();
 
+    // 这是这个函数的类型谓语. 它非常重要, 因为它告诉 TypeScript 编译器: 如果这个函数返回 true, 那么 ctor 的类型就被缩小(narrow) 为 is 后面的类型
     function isValidConstructor(
       ctor: unknown
     ): ctor is new (length: number) => PixelDataTypedArray {
@@ -628,7 +633,9 @@ export default class VoxelManager<T> {
         break;
       case 2: // XY plane
         sliceSize = width * height;
+        // Typed Array 中的一种
         sliceData = new SliceDataConstructor(sliceSize);
+        // 从 offset 开始获取值并且将值设置到 sliceData 中.
         for (let i = 0; i < sliceSize; i++) {
           this.setSliceDataValue(sliceData, i, this._get(startIndex + i));
         }
@@ -642,11 +649,13 @@ export default class VoxelManager<T> {
     return sliceData;
   };
 
+  // 设置切片数据的值
   private setSliceDataValue(
     sliceData: PixelDataTypedArray,
     index: number,
     value: T
   ): void {
+    // 处理 RGB 的情况
     if (Array.isArray(value)) {
       // Handle RGB values
       for (let i = 0; i < value.length; i++) {
@@ -654,6 +663,7 @@ export default class VoxelManager<T> {
       }
     } else {
       // Handle single number values
+      // 处理单个值的情况
       sliceData[index] = this.toNumber(value);
     }
   }
@@ -716,6 +726,9 @@ export default class VoxelManager<T> {
   /**
    * Creates a VoxelManager for an image volume. which are those volumes
    * that are composed of multiple images, one for each slice.
+   *
+   * 为图像体创建一个 VoxelManager 这些 卷 由多个图像组成, 每个切片对应一个图像.
+   *
    * @param dimensions - The dimensions of the image volume.
    * @param imageIds - The array of image IDs.
    * @returns A VoxelManager instance for the image volume.
@@ -733,6 +746,7 @@ export default class VoxelManager<T> {
   }): IVoxelManager<number> | IVoxelManager<RGB> {
     const pixelsPerSlice = dimensions[0] * dimensions[1];
 
+    // 获取 index 对应的像素信息
     function getPixelInfo(index) {
       const sliceIndex = Math.floor(index / pixelsPerSlice);
       if (sliceIndex < 0 || sliceIndex >= dimensions[2]) {
@@ -758,6 +772,7 @@ export default class VoxelManager<T> {
       return { voxelManager, pixelIndex };
     }
 
+    // 获取体素值
     function getVoxelValue(index) {
       const { voxelManager: imageVoxelManager, pixelIndex } =
         getPixelInfo(index);
@@ -769,6 +784,7 @@ export default class VoxelManager<T> {
       return imageVoxelManager.getAtIndex(pixelIndex) as number | RGB;
     }
 
+    // 设置体素值
     function setVoxelValue(index, v) {
       const { voxelManager: imageVoxelManager, pixelIndex } =
         getPixelInfo(index);
@@ -862,8 +878,12 @@ export default class VoxelManager<T> {
      * Retrieves the scalar data in a memory-inefficient manner.
      * Useful for debugging, testing, or methods requiring all scalar data at once.
      *
+     * 以内存效率低下的方式检索便力量数据. 适用于调试、测试或需要一次性获取所有标量数据的方法.
+     *
      * IMPORTANT: This is READ ONLY. Changes to the returned buffer are never
      * reflected in the underlying data unless individually merged back.
+     *
+     * 此操作为只读. 返回缓冲区的更改永远不会反映到底层数据中, 除非单独合并.
      *
      * @returns {ArrayLike<number>} The scalar data array (read-only)
      */

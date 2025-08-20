@@ -1,6 +1,5 @@
 import type vtkImageData from '@kitware/vtk.js/Common/DataModel/ImageData';
 import type { IImage, PixelDataTypedArray } from '../types';
-import { canRenderFloatTextures, isIOS } from '../init';
 
 // 之前创建的都是容器 这里才是实际的填充逻辑
 function updateVTKImageDataWithCornerstoneImage(

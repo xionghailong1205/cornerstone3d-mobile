@@ -28,11 +28,15 @@ function vtkSharedVolumeMapper(publicAPI, model) {
 
 // ----------------------------------------------------------------------------
 
+// TODO scalarTexture 这个函数的作用确定
+//
 const DEFAULT_VALUES = {
   scalarTexture: null,
 };
 
 export function extend(publicAPI, model, initialValues = {}) {
+  // model 的默认值是 {}
+  // 依次将 DEFAULT_VALUES 和 initialValues 值 overwrite model 中的 key 的 value
   Object.assign(model, DEFAULT_VALUES, initialValues);
 
   vtkVolumeMapper.extend(publicAPI, model, initialValues);
@@ -44,7 +48,7 @@ export function extend(publicAPI, model, initialValues = {}) {
 }
 
 // ----------------------------------------------------------------------------
-
+// TODO 我还是选择阅读一下 macro newInstance 的逻辑
 export const newInstance = macro.newInstance(extend, 'vtkSharedVolumeMapper');
 
 // ----------------------------------------------------------------------------

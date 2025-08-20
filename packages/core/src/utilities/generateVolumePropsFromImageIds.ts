@@ -21,6 +21,7 @@ const constructorToTypedArray: Record<string, PixelDataTypedArrayString> = {
 };
 /**
  * Generates volume properties from a list of image IDs.
+ * 从图像 ID 列表生成体积属性。
  *
  * @param imageIds - An array of image IDs.
  * @param volumeId - The ID of the volume.

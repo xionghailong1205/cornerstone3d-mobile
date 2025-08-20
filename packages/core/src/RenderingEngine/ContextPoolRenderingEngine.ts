@@ -44,6 +44,7 @@ class ContextPoolRenderingEngine extends BaseRenderingEngine {
 
   /**
    * Enables a viewport to be driven by the offscreen vtk.js rendering engine.
+   * 使视口能够由屏幕外的 vtk.js 渲染引擎驱动
    *
    * @param viewportInputEntry - Information object used to
    * construct and enable the viewport.
@@ -51,6 +52,8 @@ class ContextPoolRenderingEngine extends BaseRenderingEngine {
   protected enableVTKjsDrivenViewport(
     viewportInputEntry: NormalizedViewportInput
   ) {
+    // BaseRenderingEngine enableElement -----------------> enableVTKjsDrivenViewport
+
     const viewports = this._getViewportsAsArray();
     const viewportsDrivenByVtkJs = viewports.filter(
       (vp) => viewportTypeUsesCustomRenderingPipeline(vp.type) === false
@@ -68,18 +71,24 @@ class ContextPoolRenderingEngine extends BaseRenderingEngine {
 
   /**
    *  Adds a viewport driven by vtk.js to the `RenderingEngine`.
+   *  向 "RenderingEngine" 添加一个由 vtk.js 驱动的视口。
    *
    * @param viewportInputEntry - Information object used to construct and enable the viewport.
+   * 用于构建和启用视口的信息对象
    */
   protected addVtkjsDrivenViewport(
     viewportInputEntry: InternalViewportInput
   ): void {
+    console.trace("追踪创建 窗口 逻辑:")
+
     const { element, canvas, viewportId, type, defaultOptions } =
       viewportInputEntry;
 
     element.tabIndex = -1;
 
     // Assign viewport to a context
+    // 将 视口 分配给上下文
+    // StackViewport 分布在各个上下文中，其他所有视口均使用上下文 0
     // Stack viewports get distributed across contexts, all others use context 0
     let contextIndex = 0;
     if (type === ViewportType.STACK) {
@@ -263,6 +272,7 @@ class ContextPoolRenderingEngine extends BaseRenderingEngine {
     });
   };
 
+
   private renderViewportUsingCustomOrVtkPipeline(
     viewport: IViewport
   ): EventTypes.ImageRenderedEventDetail {
@@ -298,6 +308,7 @@ class ContextPoolRenderingEngine extends BaseRenderingEngine {
     return eventDetail;
   }
 
+  // 渲染窗口
   private _renderViewportWithContext(
     viewport: IViewport,
     offscreenMultiRenderWindow: VtkOffscreenMultiRenderWindow,
@@ -323,6 +334,7 @@ class ContextPoolRenderingEngine extends BaseRenderingEngine {
     }
 
     // Add renderer if not already present
+    // 如果尚未存在渲染器，则添加渲染器
     if (!offscreenMultiRenderWindow.getRenderer(viewport.id)) {
       offscreenMultiRenderWindow.addRenderer({
         viewport: [0, 0, 1, 1],
@@ -367,6 +379,8 @@ class ContextPoolRenderingEngine extends BaseRenderingEngine {
     const context = openGLRenderWindow.get3DContext();
     const offScreenCanvas = context.canvas;
 
+    // 从 offScreenCanvas 复制到 onscreenCanvas
+    // 我们之后更多的关注如果在 offScreen 上渲染多窗口是一个什么情况
     const eventDetail = this._copyToOnscreenCanvas(viewport, offScreenCanvas);
 
     return eventDetail;
@@ -466,6 +480,7 @@ class ContextPoolRenderingEngine extends BaseRenderingEngine {
     }
   }
 
+  // 这个应该没有使用过
   private getWidgetRenderers(): Map<vtkRenderer, string> {
     const allViewports = this._getViewportsAsArray();
     const widgetRenderers = new Map();
@@ -551,6 +566,21 @@ class ContextPoolRenderingEngine extends BaseRenderingEngine {
     const contextData = this.contextPool.getContextByIndex(contextIndex);
 
     return contextData.context;
+  }
+
+  public Debug() {
+    const offscreenMultiRenderWindow = this.contextPool.getContextByIndex(0).context;
+
+    const openGLRenderWindow =
+      offscreenMultiRenderWindow.getOpenGLRenderWindow();
+    const context = openGLRenderWindow.get3DContext() as WebGLRenderingContext;
+    const offScreenCanvas = context.canvas as HTMLCanvasElement;
+    offScreenCanvas.toBlob((blob) => {
+      if (blob) {
+        const url = URL.createObjectURL(blob);
+        console.log(url);
+      }
+    });
   }
 }
 

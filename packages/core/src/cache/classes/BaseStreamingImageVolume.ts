@@ -21,9 +21,14 @@ import { canRenderFloatTextures } from '../../init';
 import { loadAndCacheImage } from '../../loaders/imageLoader';
 const requestTypeDefault = RequestType.Prefetch;
 
+// 一个简单的流式加载的基类
+
 /**
  * Streaming Image Volume Class that extends ImageVolume base class.
  * It implements load method to load the imageIds and insert them into the volume.
+ *
+ * 流图像卷类, 扩展了 ImageVolume 基类.
+ * 它实现了 load 方法来加载 imageId 并将其插入到卷中.
  *
  */
 export default class BaseStreamingImageVolume
@@ -46,6 +51,7 @@ export default class BaseStreamingImageVolume
   };
   imagesLoader: IImagesLoader = this;
 
+  // 这个 loadStatus 很有用
   constructor(
     imageVolumeProperties: ImageVolumeProps,
     streamingProperties: IStreamingVolumeProperties
@@ -54,6 +60,7 @@ export default class BaseStreamingImageVolume
     this.loadStatus = streamingProperties.loadStatus;
   }
 
+  // 使卷无效
   protected invalidateVolume(immediate: boolean): void {
     const { vtkOpenGLTexture } = this;
     const { numFrames } = this;
@@ -75,6 +82,8 @@ export default class BaseStreamingImageVolume
    * volumeId
    */
   public cancelLoading = (): void => {
+    console.log("取消加载卷函数执行!")
+
     const { loadStatus } = this;
 
     if (!loadStatus || !loadStatus.loading) {
@@ -90,6 +99,7 @@ export default class BaseStreamingImageVolume
 
     // Create a filter function which only keeps requests
     // which do not match this volume's Id
+    // 创建一个过滤函数, 仅保留与该卷的 ID 不匹配的请求
     const filterFunction = ({ additionalDetails }) => {
       return additionalDetails.volumeId !== this.volumeId;
     };
@@ -97,6 +107,7 @@ export default class BaseStreamingImageVolume
     // Instruct the request pool manager to filter queued
     // requests to ensure requests we no longer need are
     // no longer sent.
+    // 指示请求池管理器过滤排队的请求,以确保不再发送我们不再需要的请求.
     imageLoadPoolManager.filterRequests(filterFunction);
   };
 
@@ -198,6 +209,7 @@ export default class BaseStreamingImageVolume
     }
   }
 
+  // Image 加载成功之后的回调
   public successCallback(imageId: string, image) {
     const imageIdIndex = this.getImageIdIndex(imageId);
     const { imageQualityStatus } = image;
@@ -222,6 +234,7 @@ export default class BaseStreamingImageVolume
       imageQualityStatus
     );
 
+    // 我们的项目中目前还没有 dynamic volume
     // Check if this completes a timepoint (for dynamic volumes)
     if (this.isDynamicVolume()) {
       this.checkDimensionGroupCompletion(imageIdIndex);

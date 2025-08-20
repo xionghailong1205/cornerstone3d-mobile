@@ -116,7 +116,7 @@ function createDisplayArea(
 const displayAreas = new Map();
 displayAreas.set('Center with border', createDisplayArea(1.1, 0.5));
 displayAreas.set('Center Full', createDisplayArea(1, 0.5));
-displayAreas.set('Center Half', createDisplayArea(2, 0.5));
+displayAreas.set('Center Half', createDisplayArea(20, 0.5));
 displayAreas.set('Left Top', createDisplayArea(1, 0));
 displayAreas.set('Right Top', createDisplayArea(1, [1, 0]));
 displayAreas.set('Center Left/Top', createDisplayArea(2, 0, 0.5));

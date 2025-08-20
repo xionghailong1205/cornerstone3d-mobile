@@ -25,6 +25,10 @@ function convertDataType(data, targetDataType) {
  * This class has methods to update the texture memory on the GPU slice by slice
  * in an efficient yet GPU-architecture friendly manner.
  *
+ * vtkStreamingOpenGLTexture - 核心 vtkOpenGLTexture 的派生类.
+ * 此类包含一些方法, 可以逐片更新 GPU 上的纹理内存.
+ * 这种方式高效且对 GPU 架构友好
+ *
  *
  * @param {*} publicAPI The public API to extend
  * @param {*} model The private model to extend.
@@ -37,6 +41,9 @@ function vtkStreamingOpenGLTexture(publicAPI, model) {
 
   const superCreate3DFilterableFromRaw = publicAPI.create3DFilterableFromRaw;
 
+  // 将原始 (raw) 数据数组转换为一个 3D 可过滤数据源 (3D Filterable Data Source)
+  // 创建可过滤对象 它不仅仅是简单的数据封装,更重要的是创建了一个可过滤(filterable)的数据源.
+  // 可以使用 VTK.js 的各种 Filter (过滤器) 来对这个数据进行处理.
   publicAPI.create3DFilterableFromRaw = (
     width,
     height,
@@ -62,6 +69,7 @@ function vtkStreamingOpenGLTexture(publicAPI, model) {
 
   const superUpdate = publicAPI.updateVolumeInfoForGL;
 
+  // 我不清楚这个函数有什么用
   publicAPI.updateVolumeInfoForGL = (dataType, numComps) => {
     const isScalingApplied = superUpdate(dataType, numComps);
     model.volumeInfo.dataComputedScale = [1];
@@ -128,8 +136,6 @@ function vtkStreamingOpenGLTexture(publicAPI, model) {
       dataType !== VtkDataTypes.UNSIGNED_CHAR &&
       model.openGLDataType === model.context.UNSIGNED_BYTE
     ) {
-      alert('bingo u8');
-
       for (let idx = 0; idx < data.length; idx++) {
         if (data[idx]) {
           if (onlyUpdateExtents) {
@@ -249,8 +255,6 @@ function vtkStreamingOpenGLTexture(publicAPI, model) {
     }
   };
 
-  // Add 7.1 fork getDefaultDataType
-  // 目前的 Bug 和更新纹理似乎没有关系
   function updateTextureImagesUsingVoxelManager() {
     const volume = cache.getVolume(model.volumeId);
     const imageIds = volume.imageIds;

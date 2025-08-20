@@ -8,7 +8,9 @@ import BaseStreamingImageVolume from './BaseStreamingImageVolume';
 
 /**
  * Streaming Image Volume Class that extends ImageVolume base class.
+ * 流图像卷类, 扩展了 ImageVolume 基类.
  * It implements load method to load the imageIds and insert them into the volume.
+ * 它实现了 load 方法来加载 imageId 并将其插入到卷中.
  */
 export default class StreamingImageVolume extends BaseStreamingImageVolume {
   constructor(

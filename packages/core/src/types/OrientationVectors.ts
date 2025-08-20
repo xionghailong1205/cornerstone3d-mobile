@@ -28,8 +28,10 @@ import type { Point3 } from './Point3';
  */
 interface OrientationVectors {
   /** Slice Normal for the viewport - the normal that points in the opposite direction of the slice normal out of screen and is negative of direction of projection */
+  // 视口的切片法线 - 指向屏幕外切片法线的反方向, 并且是投影方向的负方向
   viewPlaneNormal: Point3;
   /** viewUp direction for the viewport - the vector that points from bottom to top of the viewport */
+  // 视口的 viewUp 方向 - 从视口底部指向顶部的矢量
   viewUp?: Point3;
 }
 
