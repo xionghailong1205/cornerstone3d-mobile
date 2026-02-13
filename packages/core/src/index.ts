@@ -87,6 +87,7 @@ import {
   addVolumesToViewports,
   addImageSlicesToViewports,
 } from './RenderingEngine/helpers';
+import vtkSharedImageCPRMapper from './RenderingEngine/vtkClasses/vtkSharedImageCPRMapper';
 
 // Add new types here so that they can be imported singly as required.
 export type {
@@ -173,6 +174,7 @@ export {
   StreamingDynamicImageVolume,
   StreamingImageVolume,
   convertMapperToNotSharedMapper,
+  vtkSharedImageCPRMapper,
   // Version
   version,
 };

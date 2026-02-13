@@ -18,6 +18,7 @@ import vtkOpenGLVolume from '@kitware/vtk.js/Rendering/OpenGL/Volume';
 import vtkOpenGLVolumeMapper from '@kitware/vtk.js/Rendering/OpenGL/VolumeMapper';
 import vtkViewNodeFactory from '@kitware/vtk.js/Rendering/SceneGraph/ViewNodeFactory';
 import vtkStreamingOpenGLVolumeMapper from './vtkStreamingOpenGLVolumeMapper';
+import vtkStreamingOpenGLImageCPRMapper from './vtkStreamingOpenGLImageCPRMapper';
 
 const CLASS_MAPPING = Object.create(null);
 
@@ -91,6 +92,10 @@ function vtkStreamingOpenGLViewNodeFactory(publicAPI, model) {
       initialValues.scalarTexture = dataObject.getScalarTexture();
     }
 
+    if (className === 'vtkSharedImageCPRMapper') {
+      initialValues.scalarTexture = dataObject.getScalarTexture();
+    }
+
     return initialValues;
   };
 }
@@ -135,6 +140,10 @@ export function extend(publicAPI, model, initialValues = {}) {
   registerOverride(
     'vtkSharedVolumeMapper',
     vtkStreamingOpenGLVolumeMapper.newInstance
+  );
+  registerOverride(
+    'vtkSharedImageCPRMapper',
+    vtkStreamingOpenGLImageCPRMapper.newInstance
   );
   // registerOverride(
   //   'vtkWidgetRepresentation',

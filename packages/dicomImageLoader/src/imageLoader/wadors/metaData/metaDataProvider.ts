@@ -147,6 +147,7 @@ function metaDataProvider(type, imageId) {
     let imageOrientationPatient = extractOrientationFromMetadata(metaData);
     let imagePositionPatient = extractPositionFromMetadata(metaData);
     const pixelSpacing = getNumberValues(metaData['00280030'], 2);
+    const imagerPixelSpacing = getNumberValues(metaData['00181164'], 2);
 
     let columnPixelSpacing = null;
     let rowPixelSpacing = null;
@@ -205,6 +206,7 @@ function metaDataProvider(type, imageId) {
       pixelSpacing,
       rowPixelSpacing,
       columnPixelSpacing,
+      imagerPixelSpacing,
       usingDefaultValues,
     };
   }

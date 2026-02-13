@@ -54,6 +54,7 @@ const SQUARE = '\xb2';
  */
 const getCalibratedLengthUnitsAndScale = (image, handles) => {
   const { calibration, hasPixelSpacing } = image;
+
   let unit = hasPixelSpacing ? 'mm' : PIXEL_UNITS;
   const volumeUnit = hasPixelSpacing ? 'mm\xb3' : VOXEL_UNITS;
   let areaUnit = unit + SQUARE;

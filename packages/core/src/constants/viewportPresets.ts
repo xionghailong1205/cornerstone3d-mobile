@@ -352,6 +352,20 @@ const presets: ViewportPreset[] = [
     diffuse: '0.9',
     interpolation: '1',
   },
+  // Add  2.6 AI 觉得渲染效果好的预设
+  {
+    name: 'CT-Bone-Fine',
+    gradientOpacity: '4 0 1 255 1',
+    specularPower: '10',
+    scalarOpacity: '8 -3024 0 200 0 300 1 3071 1',
+    specular: '0.2',
+    shade: '1',
+    ambient: '0.1',
+    colorTransfer:
+      '16 -3024 0 0 0 200 0.8 0.7 0.5 300 0.9 0.85 0.7 3071 1 1 1',
+    diffuse: '0.9',
+    interpolation: '1',
+  },
 ];
 
 export default presets;

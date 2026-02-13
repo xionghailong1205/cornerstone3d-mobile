@@ -849,6 +849,8 @@ class LengthTool extends AnnotationTool {
   }
 
   _calculateCachedStats(annotation, renderingEngine, enabledElement) {
+    console.log("代码执行!!!!")
+
     const data = annotation.data;
     const { element } = enabledElement.viewport;
 
@@ -877,6 +879,8 @@ class LengthTool extends AnnotationTool {
       const index2 = transformWorldToIndex(imageData, worldPos2);
       const handles = [index1, index2];
       const { scale, unit } = getCalibratedLengthUnitsAndScale(image, handles);
+
+      console.log("scale:", scale, "unit:", unit);
 
       const length = this._calculateLength(worldPos1, worldPos2) / scale;
 

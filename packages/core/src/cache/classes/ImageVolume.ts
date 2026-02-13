@@ -250,8 +250,6 @@ export class ImageVolume {
    * destroy the volume and make it unusable
    */
   destroy(): void {
-    alert('代码执行');
-
     // TODO: GPU memory associated with volume is not cleared.
     this.imageData.delete();
     this.imageData = null;
