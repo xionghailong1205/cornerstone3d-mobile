@@ -19,8 +19,6 @@ class RenderingEngine {
   private _implementation?: BaseRenderingEngine;
 
   constructor(id?: string) {
-    console.trace("创建渲染引擎！")
-
     const config = getConfiguration();
     const renderingEngineMode = config?.rendering?.renderingEngineMode;
 

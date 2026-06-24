@@ -136,6 +136,7 @@ class ArrowAnnotateTool extends AnnotationTool {
         ...serializableOptions,
       },
     };
+
     addAnnotation(annotation, viewport.element);
 
     triggerAnnotationRenderForViewportIds([viewport.id]);

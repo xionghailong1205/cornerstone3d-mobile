@@ -79,8 +79,6 @@ class ContextPoolRenderingEngine extends BaseRenderingEngine {
   protected addVtkjsDrivenViewport(
     viewportInputEntry: InternalViewportInput
   ): void {
-    console.trace("追踪创建 窗口 逻辑:")
-
     const { element, canvas, viewportId, type, defaultOptions } =
       viewportInputEntry;
 
@@ -271,7 +269,6 @@ class ContextPoolRenderingEngine extends BaseRenderingEngine {
       }
     });
   };
-
 
   private renderViewportUsingCustomOrVtkPipeline(
     viewport: IViewport
@@ -569,7 +566,8 @@ class ContextPoolRenderingEngine extends BaseRenderingEngine {
   }
 
   public Debug() {
-    const offscreenMultiRenderWindow = this.contextPool.getContextByIndex(0).context;
+    const offscreenMultiRenderWindow =
+      this.contextPool.getContextByIndex(0).context;
 
     const openGLRenderWindow =
       offscreenMultiRenderWindow.getOpenGLRenderWindow();

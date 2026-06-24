@@ -6,33 +6,47 @@ export default function getOverlayPlaneModule(metaData: WADORSMetaData) {
   const overlays = [];
 
   for (let overlayGroup = 0x00; overlayGroup <= 0x1e; overlayGroup += 0x02) {
-    let groupStr = `x60${overlayGroup.toString(16)}`;
+    // Bug fix: WADORS metadata keys are 8-digit hex strings without 'x' prefix,
+    // e.g. '60003000', not 'x60003000'
+    const groupStr = `60${overlayGroup.toString(16).padStart(2, '0')}`;
 
-    if (groupStr.length === 4) {
-      groupStr = `x600${overlayGroup.toString(16)}`;
-    }
+    const pixelDataElement = metaData[`${groupStr}3000`];
 
-    /**
-     * @todo there is a type issue with WADORSMetaData. Currently WADORSMetaData
-     * on includes  string[] | number[] | boolean. from the look of this, data
-     * is a more complex type
-     */
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const data = getValue(metaData[`${groupStr}3000`]) as any;
-
-    if (!data) {
+    if (!pixelDataElement) {
       continue;
     }
 
-    const pixelData = [];
+    // let pixelData: number[] | undefined;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const bulkDataURI = (pixelDataElement as any).BulkDataURI as
+      | string
+      | undefined;
 
-    for (let i = 0; i < data.length; i++) {
-      for (let k = 0; k < 8; k++) {
-        const byte_as_int = metaData.Value[data.dataOffset + i];
+    // if (!bulkDataURI) {
+    //   /**
+    //    * @todo there is a type issue with WADORSMetaData. Currently WADORSMetaData
+    //    * only includes string[] | number[] | boolean. From the look of this, data
+    //    * is a more complex type
+    //    */
+    //   // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    //   const data = getValue(pixelDataElement) as any;
 
-        pixelData[i * 8 + k] = (byte_as_int >> k) & 0b1; // eslint-disable-line no-bitwise
-      }
-    }
+    //   if (!data) {
+    //     continue;
+    //   }
+
+    //   pixelData = [];
+
+    //   for (let i = 0; i < data.length; i++) {
+    //     for (let k = 0; k < 8; k++) {
+    //       // Bug fix: use data[i] directly (WADORS inline value),
+    //       // not metaData.Value[data.dataOffset + i] (dicom-parser format)
+    //       const byte_as_int = data[i];
+
+    //       pixelData[i * 8 + k] = (byte_as_int >> k) & 0b1; // eslint-disable-line no-bitwise
+    //     }
+    //   }
+    // }
 
     overlays.push({
       rows: getNumberValue(metaData[`${groupStr}0010`]),
@@ -40,7 +54,10 @@ export default function getOverlayPlaneModule(metaData: WADORSMetaData) {
       type: getValue(metaData[`${groupStr}0040`]),
       x: getNumberValue(metaData[`${groupStr}0050`], 1) - 1,
       y: getNumberValue(metaData[`${groupStr}0050`], 0) - 1,
-      pixelData,
+      pixelData: {
+        BulkDataURI: bulkDataURI,
+      },
+      // pixelDataBulkDataURI: bulkDataURI,
       description: getValue(metaData[`${groupStr}0022`]),
       label: getValue(metaData[`${groupStr}1500`]),
       roiArea: getValue(metaData[`${groupStr}1301`]),
